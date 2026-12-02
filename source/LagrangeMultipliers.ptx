@@ -70,6 +70,305 @@ three variables.
 <subsection xml:id="sec-lagrange-method">
 <title>The Method of Lagrange Multipliers</title>
 
+<subsubsection xml:id="sec-lagrange-first-example">
+<title>A First Example</title>
+
+<p>
+Before developing the method, we look at one constrained problem that is
+simple enough to solve with single-variable calculus. The answer matters
+less than what the gradients and the level curves do at the extrema: the
+rest of this subsection explains those two observations and then turns
+them into a method.
+</p>
+
+<example xml:id="example-lagrange-hyperbola">
+<title>Extrema of <m>f(x,y) = x + y</m> on a Hyperbola</title>
+<statement>
+<p>
+Find the local maximum and minimum values of the function
+<m>f(x,y) = x + y</m> subject to the constraint
+<md xml:id="eq-lagrange-hyperbola" number="yes">
+g(x,y) = xy - 1 = 0.
+</md>
+</p>
+</statement>
+<solution>
+
+<p>
+The graph of <m>f</m> is the plane <m>z = x + y</m>, and the constraint
+curve is the hyperbola <m>xy = 1</m>, which has two branches: one in the
+first quadrant and one in the third. Restricting the inputs
+<m>(x,y)</m> to the hyperbola traces a curve on the plane above each
+branch, and we are after the high and low points of these two curves.
+</p>
+<p>
+No point of the hyperbola has <m>x = 0</m>, so the constraint can be
+solved for <m>y = 1/x</m>. Along the constraint curve, <m>f</m> is then
+a function of <m>x</m> alone:
+<md>
+<mrow>h(x) \amp= f\!\left(x, \tfrac{1}{x}\right)</mrow>
+<mrow>\amp= x + \frac{1}{x}, \quad x \neq 0.</mrow>
+</md>
+We find its critical points as in single-variable calculus:
+<md>
+<mrow>h'(x) \amp= 1 - \frac{1}{x^2} = 0</mrow>
+<mrow>\amp\;\Rightarrow\; x = \pm 1.</mrow>
+</md>
+The second derivative, <m>h''(x) = \dfrac{2}{x^3}</m>, classifies them:
+<md>
+<mrow>h''(1) \amp= 2 \gt 0,</mrow>
+<mrow>h''(-1) \amp= -2 \lt 0.</mrow>
+</md>
+Therefore, subject to the constraint
+<xref ref="eq-lagrange-hyperbola"/>, the function <m>f</m> has a local
+minimum at <m>(1,1)</m>, where <m>f(1,1) = 2</m>, and a local maximum
+at <m>(-1,-1)</m>, where <m>f(-1,-1) = -2</m>.
+</p>
+<p>
+Neither is an absolute extremum. On the branch in the first quadrant,
+<m>h(x) \to \infty</m> as <m>x \to 0^+</m> and as <m>x \to \infty</m>;
+on the branch in the third quadrant, <m>h(x) \to -\infty</m> as
+<m>x \to 0^-</m> and as <m>x \to -\infty</m>. That is also how the
+local maximum value <m>-2</m> can be smaller than the local minimum
+value <m>2</m>: the two are attained on different branches. The
+hyperbola is not a bounded curve, so nothing guarantees absolute
+extrema, and here there are none.
+</p>
+</solution>
+</example>
+
+<p>
+<xref ref="fig-lagrange-hyperbola"/> shows the hyperbola, its two
+extrema, and the level curves of <m>f</m>. Two features of this picture
+are the subject of the rest of this subsection.
+</p>
+
+<figure xml:id="fig-lagrange-hyperbola">
+<caption>
+The hyperbola <m>xy = 1</m> and the level curves of
+<m>f(x,y) = x + y</m>, which are the parallel lines <m>x + y = c</m>;
+those with <m>c = -3, \dots, 3</m> are drawn. The lines <m>f = 2</m> and
+<m>f = -2</m> are tangent to the hyperbola at the constrained minimum
+<m>(1,1)</m> and at the constrained maximum <m>(-1,-1)</m>, the lines
+<m>f = \pm 3</m> cross a branch twice, and the three lines between miss
+the hyperbola. At both extrema the two gradients are collinear: at
+<m>(1,1)</m> they are equal, and are drawn slightly apart so both are
+visible, and at <m>(-1,-1)</m> they point in opposite directions.
+</caption>
+<image width="78%">
+<prefigure xmlns="https://prefigure.org" label="prefigure-lagrange-hyperbola">
+<diagram dimensions="(480,464)" margins="10">
+<definition>hb(t) = (t, 1/t)</definition>
+<coordinates bbox="(-3.45,-3.75,4.0,3.45)">
+<axes at="ph-axes" xlabel="x" ylabel="y" decorations="no" arrows="1"/>
+<line at="ph-lm3" endpoints="((-3.3,0.3),(0.3,-3.3))"
+      stroke="#7F7F7F" thickness="1.5"/>
+<line at="ph-lm1" endpoints="((-3.3,2.3),(2.3,-3.3))"
+      stroke="#7F7F7F" thickness="1.5"/>
+<line at="ph-l0" endpoints="((-3.3,3.3),(3.3,-3.3))"
+      stroke="#7F7F7F" thickness="1.5"/>
+<line at="ph-l1" endpoints="((-2.3,3.3),(3.3,-2.3))"
+      stroke="#7F7F7F" thickness="1.5"/>
+<line at="ph-l3" endpoints="((-0.3,3.3),(3.3,-0.3))"
+      stroke="#7F7F7F" thickness="1.5"/>
+<line at="ph-lm2" endpoints="((-3.3,1.3),(1.3,-3.3))"
+      stroke="#D55E00" thickness="2"/>
+<line at="ph-l2" endpoints="((-1.3,3.3),(3.3,-1.3))"
+      stroke="#D55E00" thickness="2"/>
+<parametric-curve at="ph-branch-q1" function="hb" domain="(0.303,3.3)"
+                  stroke="#009E73" thickness="2.5"/>
+<parametric-curve at="ph-branch-q3" function="hb" domain="(-3.3,-0.303)"
+                  stroke="#009E73" thickness="2.5"/>
+<vector at="ph-gradf-min" v="(1,1)" tail="(0.945,1.055)"
+        stroke="#D55E00" thickness="3"/>
+<vector at="ph-gradg-min" v="(1,1)" tail="(1.055,0.945)"
+        stroke="#009E73" thickness="3"/>
+<vector at="ph-gradf-max" v="(1,1)" tail="(-1,-1)"
+        stroke="#D55E00" thickness="3"/>
+<vector at="ph-gradg-max" v="(-1,-1)" tail="(-1,-1)"
+        stroke="#009E73" thickness="3"/>
+<point at="ph-min" p="(1,1)" fill="black"/>
+<point at="ph-max" p="(-1,-1)" fill="black"/>
+<label at="ph-min-label" anchor="(0.62,0.96)" alignment="c" scale="0.75">
+<m>(1,1)</m>
+</label>
+<label at="ph-max-label" anchor="(-0.50,-1.0)" alignment="c" scale="0.75">
+<m>(-1,-1)</m>
+</label>
+<label at="ph-l3-label" anchor="(3.36,-0.3)" alignment="e">
+<m>f=3</m>
+</label>
+<label at="ph-l2-label" anchor="(3.36,-1.3)" alignment="e" color="#D55E00">
+<m>f=2</m>
+</label>
+<label at="ph-l1-label" anchor="(3.36,-2.3)" alignment="e">
+<m>f=1</m>
+</label>
+<label at="ph-l0-label" anchor="(3.36,-3.3)" alignment="e">
+<m>f=0</m>
+</label>
+<label at="ph-lm1-label" anchor="(2.16,-3.36)" alignment="se">
+<m>f=-1</m>
+</label>
+<label at="ph-lm2-label" anchor="(1.16,-3.36)" alignment="se" color="#D55E00">
+<m>f=-2</m>
+</label>
+<label at="ph-lm3-label" anchor="(0.16,-3.36)" alignment="se">
+<m>f=-3</m>
+</label>
+<label at="ph-g-label" anchor="(0.42,3.1)" alignment="e" color="#009E73">
+<m>xy=1</m>
+</label>
+<label at="ph-gradf-min-label" anchor="(1.7,2.2)" alignment="nw" color="#D55E00">
+<m>\nabla f</m>
+</label>
+<label at="ph-gradg-min-label" anchor="(2.2,1.7)" alignment="se" color="#009E73">
+<m>\nabla g</m>
+</label>
+<label at="ph-gradf-max-label" anchor="(0.27,-0.70)" alignment="c" color="#D55E00">
+<m>\nabla f</m>
+</label>
+<label at="ph-gradg-max-label" anchor="(-2.2,-1.82)" alignment="w" color="#009E73">
+<m>\nabla g</m>
+</label>
+</coordinates>
+
+<annotations>
+<annotation ref="figure" text="The x y plane with the two green branches of the hyperbola x y equals 1, one in the first quadrant and one in the third, and seven parallel lines of slope negative 1 that are level curves of f equals x plus y, for the values negative 3 through 3. The red lines f equals 2 and f equals negative 2 are tangent to the hyperbola at the points 1 comma 1 and negative 1 comma negative 1. At each of those two points a red arrow shows the gradient of f and a green arrow shows the gradient of g. At 1 comma 1 the two arrows point the same way; at negative 1 comma negative 1 they point in opposite directions. In both cases they are collinear.">
+  <annotation ref="ph-branch-q1" text="The branch of the constraint curve x y equals 1 in the first quadrant, drawn in green. On it f has a local minimum at the point 1 comma 1."/>
+  <annotation ref="ph-branch-q3" text="The branch of the constraint curve x y equals 1 in the third quadrant, drawn in green. On it f has a local maximum at the point negative 1 comma negative 1."/>
+  <annotation ref="ph-l2" text="The level curve f equals 2, the line x plus y equals 2, drawn in red. It touches the first quadrant branch at the single point 1 comma 1, where it is tangent to the hyperbola."/>
+  <annotation ref="ph-lm2" text="The level curve f equals negative 2, the line x plus y equals negative 2, drawn in red. It touches the third quadrant branch at the single point negative 1 comma negative 1, where it is tangent to the hyperbola."/>
+  <annotation ref="ph-l3" text="The level curve f equals 3, drawn in gray. It crosses the first quadrant branch at two points, so the value 3 is attained there but is not an extreme value."/>
+  <annotation ref="ph-lm3" text="The level curve f equals negative 3, drawn in gray. It crosses the third quadrant branch at two points, so the value negative 3 is attained there but is not an extreme value."/>
+  <annotation ref="ph-l1" text="The level curve f equals 1, drawn in gray. It does not meet the hyperbola, so the value 1 is not attained subject to the constraint."/>
+  <annotation ref="ph-l0" text="The level curve f equals 0, drawn in gray, through the origin. It does not meet the hyperbola."/>
+  <annotation ref="ph-lm1" text="The level curve f equals negative 1, drawn in gray. It does not meet the hyperbola."/>
+  <annotation ref="ph-min" text="The point 1 comma 1, the constrained local minimum, where f equals 2."/>
+  <annotation ref="ph-gradf-min" text="The gradient of f at the point 1 comma 1, drawn in red: it equals i plus j, perpendicular to the level lines."/>
+  <annotation ref="ph-gradg-min" text="The gradient of g at the point 1 comma 1, drawn in green: it equals i plus j, the same vector as the gradient of f, so lambda equals 1. The two arrows are drawn slightly apart so both are visible."/>
+  <annotation ref="ph-max" text="The point negative 1 comma negative 1, the constrained local maximum, where f equals negative 2."/>
+  <annotation ref="ph-gradf-max" text="The gradient of f at the point negative 1 comma negative 1, drawn in red: it equals i plus j, the same vector as at every other point, and it ends at the origin."/>
+  <annotation ref="ph-gradg-max" text="The gradient of g at the point negative 1 comma negative 1, drawn in green: it equals negative i minus j. It lies along the same line as the gradient of f but points the opposite way, so lambda equals negative 1."/>
+</annotation>
+</annotations>
+</diagram>
+</prefigure>
+</image>
+</figure>
+
+<p>
+First, look at the gradients. Because <m>f</m> is linear, its gradient
+is the same vector at every point, while the gradient of <m>g</m>
+changes from point to point:
+<md>
+<mrow>\nabla f \amp= \hat{\imath} + \hat{\jmath},</mrow>
+<mrow>\nabla g \amp= y\,\hat{\imath} + x\,\hat{\jmath}.</mrow>
+</md>
+At the two extrema,
+<md>
+<mrow>(1,1)\colon \amp\quad \nabla g = \hat{\imath} + \hat{\jmath} = \nabla f,</mrow>
+<mrow>(-1,-1)\colon \amp\quad \nabla g = -\hat{\imath} - \hat{\jmath} = -\nabla f.</mrow>
+</md>
+At <m>(1,1)</m> the two gradients point in the same direction, and at
+<m>(-1,-1)</m> they point in opposite directions. Either way, they lie
+along a single line: they are <em>collinear</em>. This happens nowhere
+else on the hyperbola. At <m>\left(2, \tfrac{1}{2}\right)</m>, for
+instance, <m>\nabla g = \tfrac{1}{2}\,\hat{\imath} + 2\,\hat{\jmath}</m>
+is not a multiple of <m>\nabla f = \hat{\imath} + \hat{\jmath}</m>.
+</p>
+
+<p>
+Do not read more than that into the directions. Whether the gradients
+point the same way or opposite ways does not tell a minimum from a
+maximum. The same hyperbola is described by <m>1 - xy = 0</m>, and
+writing the constraint that way reverses <m>\nabla g</m> at every point
+while changing nothing else, so the two cases trade places. What the
+two extrema have in common is that the gradients are collinear.
+</p>
+
+<p>
+Second, look at the level curves of <m>f</m>, the parallel lines
+<m>x + y = c</m>. A line with <m>|c| \gt 2</m> crosses one branch of
+the hyperbola at two points, and a line with <m>|c| \lt 2</m> misses
+the hyperbola altogether. The two lines in between, <m>x + y = 2</m>
+and <m>x + y = -2</m>, touch the hyperbola at a single point each, and
+those two points are the extrema. The picture suggests that there the
+level curve of <m>f</m> is <em>tangent</em> to the constraint curve, and
+the question below asks you to confirm it.
+</p>
+
+<exercise xml:id="exercise-lagrange-hyperbola-tangent">
+<title>True or False</title>
+<statement correct="yes">
+<p>
+At each of the two extrema found in
+<xref ref="example-lagrange-hyperbola"/>, the level curve of
+<m>f(x,y) = x + y</m> through that point is tangent to the constraint
+curve <m>xy = 1</m>.
+</p>
+<p>
+Justify your answer fully: give a proof if the statement is true, or a
+counterexample if it is false.
+</p>
+</statement>
+<feedback>
+<p>
+The level curves of <m>f</m> through <m>(1,1)</m> and <m>(-1,-1)</m>
+are the lines <m>x + y = 2</m> and <m>x + y = -2</m>, both of slope
+<m>-1</m>. On the hyperbola <m>y = 1/x</m>, so its slope is
+<md>
+\frac{dy}{dx} = -\frac{1}{x^2},
+</md>
+which equals <m>-1</m> at <m>x = 1</m> and at <m>x = -1</m>. At each
+extremum the line and the hyperbola pass through the same point with
+the same slope, so they are tangent there.
+</p>
+<p>
+Here is another way to see it. Substituting <m>y = 2 - x</m> into
+<m>xy = 1</m> gives
+<md>
+<mrow>x(2 - x) = 1 \amp\;\Rightarrow\; x^2 - 2x + 1 = 0</mrow>
+<mrow>\amp\;\Rightarrow\; (x - 1)^2 = 0,</mrow>
+</md>
+a double root: the line <m>x + y = 2</m> meets the hyperbola at
+<m>(1,1)</m> only, and touches it there without crossing it. The line
+<m>x + y = -2</m> does the same at <m>(-1,-1)</m>.
+</p>
+</feedback>
+</exercise>
+
+<figure xml:id="fig-lagrange-hyperbola-video">
+<caption>
+<xref ref="fig-lagrange-hyperbola"/>, lifted into space and set moving. The graph of
+<m>f</m> is the plane <m>z = x + y</m> (red), and over the hyperbola
+<m>xy = 1</m> (green) it carries the two light blue curves: we are after
+the low point of one and the high point of the other. A level line
+<m>x + y = c</m> (red) is slid down across the picture. It touches the
+hyperbola at <m>(1,1)</m> when <m>c = 2</m>, misses it until
+<m>c = -2</m>, and touches it again at <m>(-1,-1)</m>. Then a point runs
+along each branch carrying <m>\nabla f</m> and <m>\nabla g</m>: at
+<m>(1,1)</m> they line up, and at <m>(-1,-1)</m> they point opposite
+ways, so at both extrema the two gradients are collinear.
+</caption>
+<video xml:id="video-lagrange-hyperbola"
+       source="videos/lagrange_hyperbola_manim.mp4"
+       preview="videos/previews/lagrange_hyperbola_manim.jpg"
+       width="100%" aspect="16:9"/>
+</figure>
+
+<p>
+The two observations say the same thing. By
+<xref ref="thm-gradient-perp-level-curve"/>, a gradient is perpendicular
+to the level curves of its function, so <m>\nabla f</m> is
+perpendicular to the level line and <m>\nabla g</m> is perpendicular to
+the hyperbola, which is the level curve <m>g = 0</m>. The two gradients
+are therefore collinear exactly where the two curves share a tangent
+line. We show next that none of this is an accident of the example.
+</p>
+</subsubsection>
+
+<!-- ================================================================ -->
 <subsubsection xml:id="sec-lagrange-collinear">
 <title>Why the Gradients Must Be Collinear</title>
 
@@ -393,6 +692,68 @@ of <m>\lambda</m> itself: it is an auxiliary unknown that we eliminate
 along the way while solving for the coordinates of the candidate points.
 </p>
 
+<p>
+Let us try the method at once on the problem that opened this
+subsection, where we already know the answer.
+</p>
+
+<example xml:id="example-lagrange-hyperbola-revisited">
+<title>The Hyperbola, Revisited</title>
+<statement>
+<p>
+Use the method of Lagrange multipliers to find the local extrema of
+<m>f(x,y) = x + y</m> subject to the constraint
+<m>g(x,y) = xy - 1 = 0</m> of
+<xref ref="example-lagrange-hyperbola"/>.
+</p>
+</statement>
+<solution>
+
+<p>
+We begin with the two gradients:
+<md>
+<mrow>\nabla f \amp= \hat{\imath} + \hat{\jmath}</mrow>
+<mrow>\nabla g \amp= y\,\hat{\imath} + x\,\hat{\jmath}.</mrow>
+</md>
+The Lagrange multiplier equation gives
+<md>
+<mrow>\nabla f \amp= \lambda\,\nabla g</mrow>
+<mrow>\amp\;\Rightarrow\; \hat{\imath} + \hat{\jmath} = \lambda y\,\hat{\imath} + \lambda x\,\hat{\jmath}</mrow>
+<mrow>\amp\;\Rightarrow\; 1 = \lambda y, \quad 1 = \lambda x.</mrow>
+</md>
+Neither equation can hold with <m>\lambda = 0</m>, so we may divide by
+<m>\lambda</m> and get <m>x = y = \dfrac{1}{\lambda}</m>. Plugging this
+into the constraint equation,
+<md>
+<mrow>\amp g\!\left(\tfrac{1}{\lambda}, \tfrac{1}{\lambda}\right) = \frac{1}{\lambda^2} - 1 = 0</mrow>
+<mrow>\amp \quad\Rightarrow\; \lambda = \pm 1.</mrow>
+</md>
+Therefore the method produces two points:
+<md>
+<mrow>\lambda = 1\colon \amp\quad (1,1), \quad f(1,1) = 2,</mrow>
+<mrow>\lambda = -1\colon \amp\quad (-1,-1), \quad f(-1,-1) = -2.</mrow>
+</md>
+</p>
+<p>
+These are exactly the two points found in
+<xref ref="example-lagrange-hyperbola"/>, and the two multipliers are
+what we read off <xref ref="fig-lagrange-hyperbola"/>:
+<m>\nabla f = \nabla g</m> at <m>(1,1)</m> and
+<m>\nabla f = -\nabla g</m> at <m>(-1,-1)</m>.
+</p>
+<p>
+Notice what the method did not tell us. It found the two candidate
+points, but not which is a maximum and which a minimum, and comparing
+the two values would mislead: the larger value, <m>2</m>, is the local
+minimum and the smaller value, <m>-2</m>, is the local maximum, because
+the two points lie on different branches of the hyperbola and neither
+extremum is absolute. To classify the points we still need the second
+derivative used in <xref ref="example-lagrange-hyperbola"/>, or the
+picture.
+</p>
+</solution>
+</example>
+
 </subsubsection>
 
 </subsection>
@@ -406,9 +767,9 @@ along the way while solving for the coordinates of the candidate points.
 <title>Extrema on an Ellipse</title>
 
 <p>
-In the first example, we find the greatest and smallest values of a
-function whose domain is restricted to a curve in the plane, namely an
-ellipse.
+In the next example, we find the greatest and smallest values of a
+function whose domain is restricted to a closed curve in the plane,
+namely an ellipse.
 </p>
 
 <example xml:id="example-lagrange-ellipse">
@@ -611,6 +972,27 @@ arrows are drawn slightly apart so both are visible.
 </diagram>
 </prefigure>
 </image>
+</figure>
+
+<figure xml:id="fig-lagrange-ellipse-video">
+<caption>
+The extrema of <m>f(x,y) = xy</m> on the ellipse
+<m>\frac{x^2}{8} + \frac{y^2}{2} = 1</m> (green). Over the ellipse
+the saddle <m>z = xy</m> carries the light blue curve, which rises and
+falls twice on the way round, and we are after its highest and lowest
+points. The level curves of <m>f</m> (red), the hyperbolas
+<m>xy = c</m>, move away from the axes as <m>|c|</m> grows; the last to
+touch the ellipse are <m>xy = 2</m>, at the two maxima, and
+<m>xy = -2</m>, at the two minima. At all four points the gradients
+<m>\nabla f</m> and <m>\nabla g</m> line up,
+<m>\nabla f = \lambda\,\nabla g</m>: the same way at the maxima
+(<m>\lambda = 2</m>) and opposite ways at the minima
+(<m>\lambda = -2</m>).
+</caption>
+<video xml:id="video-lagrange-ellipse"
+       source="videos/lagrange_ellipse_extrema_manim.mp4"
+       preview="videos/previews/lagrange_ellipse_extrema_manim.jpg"
+       width="100%" aspect="16:9"/>
 </figure>
 
 </subsubsection>
