@@ -139,8 +139,15 @@
   #btnFlip.active { background: var(--green); border-color: var(--green); }
   #btnTour.running { background: var(--blue); border-color: var(--blue); color: #06070a; font-weight: 600; }
   #btnSpin.active  { background: var(--blue); border-color: var(--blue); color: #06070a; font-weight: 600; }
+  /* the graphing buttons light up in the colour of what they graph, so the
+     row doubles as a legend */
+  #tgPlane.active, #tgF.active { background: var(--red); border-color: var(--red); }
+  #tgCon.active, #tgG.active { background: var(--green); border-color: var(--green); }
+  #tgLift.active { background: #9cdceb; border-color: #9cdceb; }
 
-  .sliderRow { display: flex; align-items: center; gap: 10px; }
+  /* the row stops short of the full-screen button, which the book's shared
+     block pins to the lower right corner of every interactive */
+  .sliderRow { display: flex; align-items: center; gap: 10px; padding-right: 40px; }
   .sliderRow .name {
     font-size: 14px; min-width: 150px;
     font-family: var(--serif);
@@ -197,6 +204,7 @@
     <div id="eqcard" class="overlay">
       <div class="math" style="color:#ff9d93"><i>z</i> = <i>f</i>(<i>x</i>,&#8202;<i>y</i>) = <i>x</i> + <i>y</i></div>
       <div class="math" style="color:#a9d994" id="gLine"><i>g</i>(<i>x</i>,&#8202;<i>y</i>) = <i>xy</i> &minus; 1 = 0</div>
+      <div class="math" style="color:#9cdceb" id="hLine"><i>f</i>(<i>x</i>,&#8202;1/<i>x</i>) = <i>x</i> + 1/<i>x</i></div>
       <div id="caseName"><i>f</i>(<i>P</i>) = 2.37</div>
       <div id="caseCond"></div>
     </div>
@@ -212,6 +220,16 @@
   </div>
 
   <div id="panel">
+    <div class="row">
+      <span class="lbl">Graph:</span>
+      <button id="tgPlane" title="the graph of f: the plane z = x + y">plane</button>
+      <button id="tgCon" title="the constraint g = 0: the hyperbola xy = 1 on the xy-plane">constraint</button>
+      <button id="tgLift" title="f with the constraint plugged in: z = x + 1/x, the part of the plane over the hyperbola"><span class="math"><i>f</i></span> on <span class="long">the constraint</span><span class="short">it</span></button>
+      <button id="tgF" title="the gradient of f at P"><span class="math">&#8711;<i>f</i></span></button>
+      <button id="tgG" title="the gradient of g at P"><span class="math">&#8711;<i>g</i></span></button>
+      <span style="flex:1"></span>
+      <button id="tgAll" title="hide everything, or bring everything back">Clear</button>
+    </div>
     <div class="row">
       <span class="lbl">Snap to:</span>
       <button id="btnA">A: (1,&#8202;1)</button>
@@ -250,6 +268,10 @@
   var SIDE = 0.07;                      // each arrow is set this far to one side
                                         // of P, so both are seen when they agree
   var st = { sign: 1, u: -0.6, gs: 1 }; // branch, position, and the sign of g
+  // what is graphed: the plane, the constraint curve, f with the constraint
+  // plugged in (the curves the plane carries over the hyperbola), and the two
+  // gradients.  Each has a button, and the tour turns them on one by one.
+  var show = { plane: true, con: true, lift: true, gf: true, gg: true };
 
   function W(x, y, f) { return new THREE.Vector3(x, y, ZS * f); }
   function Pxy() {
@@ -413,6 +435,11 @@
     });
   })();
 
+  // the fixed parts of the three things that can be graphed
+  var planeGroup = new THREE.Group(), conGroup = new THREE.Group(),
+      liftGroup = new THREE.Group();
+  scene.add(planeGroup); scene.add(conGroup); scene.add(liftGroup);
+
   // ---------- the xy-plane the construction stands on ----------
   (function buildFloor() {
     var c = [new THREE.Vector3(-L, -L, 0), new THREE.Vector3(L, -L, 0),
@@ -428,12 +455,13 @@
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(loop),
       new THREE.LineBasicMaterial({ color: GREY, transparent: true, opacity: 0.45 })));
     // where the plane z = x + y passes through it
-    seg(new THREE.Vector3(-L, L, 0.004), new THREE.Vector3(L, -L, 0.004), GREY, 0.75);
+    seg(new THREE.Vector3(-L, L, 0.004), new THREE.Vector3(L, -L, 0.004), GREY, 0.75,
+        planeGroup);
     // the two level lines of f that are tangent to the hyperbola
     [2, -2].forEach(function (c2) {
       var e = lineEnds(c2);
       seg(new THREE.Vector3(e[0].x, e[0].y, 0.006), new THREE.Vector3(e[1].x, e[1].y, 0.006),
-          RED_DIM, 0.9);
+          RED_DIM, 0.9, conGroup);
     });
   })();
 
@@ -463,7 +491,7 @@
       geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
       geo.computeVertexNormals();
-      scene.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({
+      planeGroup.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({
         vertexColors: true, transparent: true, opacity: opacity,
         side: THREE.DoubleSide, depthWrite: false, shininess: 30 })));
     }
@@ -471,7 +499,7 @@
     half(-ZMAX, 0, 0.14);
     // its edge
     var rim = [Q(-ZMAX, -1), Q(0, -1), Q(ZMAX, -1), Q(ZMAX, 1), Q(0, 1), Q(-ZMAX, 1), Q(-ZMAX, -1)];
-    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rim),
+    planeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rim),
       new THREE.LineBasicMaterial({ color: RED_D, transparent: true, opacity: 0.55 })));
   })();
 
@@ -485,20 +513,21 @@
         flat.push(new THREE.Vector3(x, y, 0.012));
         up.push(W(x, y, x + y));
       }
-      tube(flat, GREEN_C, 0.030);
-      tube(up, BLUE_B, 0.034);
+      tube(flat, GREEN_C, 0.030, conGroup);
+      tube(up, BLUE_B, 0.034, liftGroup);
     });
     var lab = makeLabel("xy = 1", "#83c167", 1.7, { px: 60 });
     lab.position.set(-3.05, -0.82, 0.05);
-    scene.add(lab);
+    conGroup.add(lab);
   })();
 
   // ---------- the two extrema, on the xy-plane and on the plane above ----------
   (function buildExtrema() {
     [[1, 1, "A"], [-1, -1, "B"]].forEach(function (q) {
-      ball(new THREE.Vector3(q[0], q[1], 0.012), 0.062, YELLOW);
-      ball(W(q[0], q[1], q[0] + q[1]), 0.075, YELLOW);
-      dashed(new THREE.Vector3(q[0], q[1], 0), W(q[0], q[1], q[0] + q[1]), YELLOW, 0.75);
+      ball(new THREE.Vector3(q[0], q[1], 0.012), 0.062, YELLOW, conGroup);
+      ball(W(q[0], q[1], q[0] + q[1]), 0.075, YELLOW, liftGroup);
+      dashed(new THREE.Vector3(q[0], q[1], 0), W(q[0], q[1], q[0] + q[1]), YELLOW, 0.75,
+             liftGroup);
     });
   })();
   var labA = makeLabel("A", "#ffe14d", 0.85, { upright: true, px: 96 });
@@ -507,7 +536,7 @@
   // of the other, inside the two curves, clear of what happens on the floor
   labA.position.copy(W(1, 1, 2)).add(new THREE.Vector3(0, 0, 0.46));
   labB.position.copy(W(-1, -1, -2)).add(new THREE.Vector3(0, 0, -0.46));
-  scene.add(labA); scene.add(labB);
+  liftGroup.add(labA); liftGroup.add(labB);
 
   // ---------- everything that moves with P ----------
   var movGroup = new THREE.Group();
@@ -560,38 +589,47 @@
     clearMov();
     var p = Pxy(), fP = p.x + p.y, info = classify();
 
-    // the level line of f through P on the xy-plane, and the same line lifted
-    // to its height on the plane, where it is horizontal
+    // with the constraint: the level line of f through P on the xy-plane, and
+    // where it meets the branch a second time
     var e = lineEnds(fP);
-    tube([new THREE.Vector3(e[0].x, e[0].y, 0.02), new THREE.Vector3(e[1].x, e[1].y, 0.02)],
-         RED_C, 0.028, movGroup);
-    tube([W(e[0].x, e[0].y, fP), W(e[1].x, e[1].y, fP)], 0xffb3aa, 0.020, movGroup);
-
-    // where that line meets the branch a second time, below and above
-    if (info.key === "mid") {
-      var ring = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.024, 10, 28),
-        new THREE.MeshBasicMaterial({ color: RED_C }));
-      ring.position.set(p.y, p.x, 0.03);
-      movGroup.add(ring);
-      ball(W(p.y, p.x, fP), 0.058, RED_C, movGroup);
+    if (show.con) {
+      tube([new THREE.Vector3(e[0].x, e[0].y, 0.02), new THREE.Vector3(e[1].x, e[1].y, 0.02)],
+           RED_C, 0.028, movGroup);
+      if (info.key === "mid") {
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.024, 10, 28),
+          new THREE.MeshBasicMaterial({ color: RED_C }));
+        ring.position.set(p.y, p.x, 0.03);
+        movGroup.add(ring);
+      }
     }
 
-    // P on the xy-plane, the point of the blue curve above or below it
-    ball(new THREE.Vector3(p.x, p.y, 0.03), 0.085, INK, movGroup);
-    ball(W(p.x, p.y, fP), 0.085, INK, movGroup);
-    dashed(new THREE.Vector3(p.x, p.y, 0), W(p.x, p.y, fP), INK, 0.8, movGroup);
-    labP.visible = info.key === "mid";
+    // with f on the constraint: the point of the blue curve over P, and the
+    // level line lifted to its height on the plane, where it is horizontal
+    // and meets the blue curve a second time
+    if (show.lift) {
+      tube([W(e[0].x, e[0].y, fP), W(e[1].x, e[1].y, fP)], 0xffb3aa, 0.020, movGroup);
+      if (info.key === "mid") ball(W(p.y, p.x, fP), 0.058, RED_C, movGroup);
+      ball(W(p.x, p.y, fP), 0.085, INK, movGroup);
+      dashed(new THREE.Vector3(p.x, p.y, 0), W(p.x, p.y, fP), INK, 0.8, movGroup);
+    }
+
+    // P itself, whenever anything that hangs on it is graphed
+    var showP = show.con || show.lift || show.gf || show.gg;
+    if (showP) ball(new THREE.Vector3(p.x, p.y, 0.03), 0.085, INK, movGroup);
+    labP.visible = showP && info.key === "mid";
     labP.position.set(p.x - 0.36 * st.sign, p.y - 0.36 * st.sign, 0.34);
 
     // the two gradients at P, each set a hair to one side
     var nx = -Math.SQRT1_2, ny = Math.SQRT1_2;        // across grad f
-    arrowOnGround(p.x + SIDE * nx, p.y + SIDE * ny, 1, 1, RED_C);
     var gx = st.gs * p.y, gy = st.gs * p.x, gl = Math.hypot(gx, gy);
-    var gHead = arrowOnGround(p.x - SIDE * nx, p.y - SIDE * ny, gx, gy, GREEN_C);
     var fside = (gx - gy) >= 0 ? 1 : -1;              // away from grad g
     var ang = angleDeg(p);
     var apart = (ang < 30) ? 0.66 : 0.36;             // further where they run together
+    if (!(show.gf && show.gg)) apart = 0.30;          // one alone needs no room
+    if (show.gf) arrowOnGround(p.x + SIDE * nx, p.y + SIDE * ny, 1, 1, RED_C);
+    labF.visible = show.gf;
     labF.position.set(p.x + 1.26 + fside * apart * nx, p.y + 1.26 + fside * apart * ny, 0.30);
+    var gHead = show.gg ? arrowOnGround(p.x - SIDE * nx, p.y - SIDE * ny, gx, gy, GREEN_C) : null;
     labG.visible = !!gHead && gl > 0.5;
     if (gHead) {
       var k = 1 + 0.42 / gl;
@@ -616,13 +654,17 @@
     elName.innerHTML = "<i>f</i>(<i>P</i>) = " + fmt(fP);
     elName.style.color = info.color;
     elCond.textContent = info.cond;
-    var shown = isNaN(ang) ? null : Math.round(ang);
+    // the angle is read only when both gradients are on the picture, and
+    // the count of meeting points only when the constraint is
+    var shown = (isNaN(ang) || !(show.gf && show.gg)) ? null : Math.round(ang);
     elAng.innerHTML = shown === null ? "&ndash;" : shown + "&deg;";
     elAng.style.color = (shown === 0 || shown === 180) ? "#ffe14d" : "#ece6e2";
     var barW = elKnob.parentNode.clientWidth || 190;
-    elKnob.style.left = ((isNaN(ang) ? 90 : ang) / 180 * barW - 1.5) + "px";
-    elMeet.textContent = info.key === "mid" ? "2 points" : "1 point: it is tangent";
-    elMeet.style.color = info.key === "mid" ? "#ece6e2" : "#ffe14d";
+    elKnob.style.left = ((shown === null ? 90 : ang) / 180 * barW - 1.5) + "px";
+    elKnob.style.opacity = shown === null ? "0.25" : "1";
+    elMeet.textContent = !show.con ? "–"
+      : (info.key === "mid" ? "2 points" : "1 point: it is tangent");
+    elMeet.style.color = (show.con && info.key !== "mid") ? "#ffe14d" : "#ece6e2";
     elP.textContent = fmt(p.x) + ", " + fmt(p.y);
     elG.innerHTML = st.gs >= 0
       ? "<i>g</i>(<i>x</i>,&#8202;<i>y</i>) = <i>xy</i> &minus; 1 = 0"
@@ -632,6 +674,37 @@
     document.getElementById("btnB").classList.toggle("active", info.key === "B");
     document.getElementById("btnFlip").classList.toggle("active", st.gs < 0);
   }
+
+  // ---------- the graphing buttons ----------
+  var TOGGLES = { plane: "tgPlane", con: "tgCon", lift: "tgLift", gf: "tgF", gg: "tgG" };
+  var elAll = document.getElementById("tgAll"), elH = document.getElementById("hLine");
+  function applyShow() {
+    planeGroup.visible = show.plane;
+    conGroup.visible = show.con;
+    liftGroup.visible = show.lift;
+    var any = false;
+    Object.keys(TOGGLES).forEach(function (k) {
+      document.getElementById(TOGGLES[k]).classList.toggle("active", show[k]);
+      any = any || show[k];
+    });
+    elH.style.display = show.lift ? "" : "none";
+    elAll.textContent = any ? "Clear" : "Show all";
+    update();
+    resize();                           // the card may have changed height
+  }
+  Object.keys(TOGGLES).forEach(function (k) {
+    document.getElementById(TOGGLES[k]).addEventListener("click", function () {
+      if (tour.running) stopTour(true);
+      show[k] = !show[k];
+      applyShow();
+    });
+  });
+  elAll.addEventListener("click", function () {
+    if (tour.running) stopTour(true);
+    var any = Object.keys(show).some(function (k) { return show[k]; });
+    Object.keys(show).forEach(function (k) { show[k] = !any; });
+    applyShow();
+  });
 
   // ---------- render loop ----------
   var spinning = false, rafId = null, lastT = 0;
@@ -696,25 +769,33 @@
       elCaption.classList.add("show");
     }, text ? 160 : 0);
   }
-  // each beat: the branch and place to start from (if given), where to go,
-  // the sign of g, how long the move takes and how long to hold after it
+  // each beat: what to graph (if anything new), the branch and place to start
+  // from (if given), where to go, the sign of g, how long the move takes and
+  // how long to hold after it
   var STORY = [
-    { say: "The graph of f is the plane z = x + y. Over the hyperbola on the xy-plane it carries the two blue curves.",
-      sign: 1, from: -1.0, u: -1.0, g: 1, run: 0.4, hold: 2.8 },
-    { say: "The red line through P is a level curve of f. Lifted to its height it is a horizontal line on the plane, and it meets the blue curve twice.",
-      u: -0.5, g: 1, run: 1.8, hold: 3.0 },
-    { say: "A: at (1, 1) the horizontal line only touches the blue curve, at its lowest point. Below, the level line is tangent to the hyperbola, and ∇g = ∇f.",
+    { say: "The graph of f is the plane z = x + y. It passes through the xy-plane along the line x + y = 0.",
+      show: { plane: true, con: false, lift: false, gf: false, gg: false },
+      sign: 1, from: -1.0, u: -1.0, g: 1, run: 0.4, hold: 3.0 },
+    { say: "The constraint g(x, y) = xy − 1 = 0 is the hyperbola on the xy-plane. P is a point of it, and the red line is the level curve of f through P.",
+      show: { con: true }, u: -1.0, g: 1, run: 0.4, hold: 3.6 },
+    { say: "Plug the constraint into f: over the hyperbola the plane carries the two blue curves, z = x + 1/x. The level line, lifted to its height, meets the blue curve at two points.",
+      show: { lift: true }, u: -0.5, g: 1, run: 1.8, hold: 3.8 },
+    { say: "A: at (1, 1) the two points merge at the lowest point of the blue curve. Below, the level line only touches the hyperbola: it is tangent to it.",
       u: 0, g: 1, run: 2.0, hold: 3.4 },
-    { say: "Past (1, 1) the point climbs again.",
-      u: 0.9, g: 1, run: 2.0, hold: 1.2 },
+    { say: "Now the gradients. ∇f = ⟨1, 1⟩ is perpendicular to the level lines, and it is the same at every point.",
+      show: { gf: true }, u: 0, g: 1, run: 0.4, hold: 3.0 },
+    { say: "∇g is perpendicular to the hyperbola. At A it lies along ∇f: here ∇g = ∇f.",
+      show: { gg: true }, u: 0, g: 1, run: 0.4, hold: 3.0 },
+    { say: "Away from A the two gradients separate, and the level line cuts the hyperbola again.",
+      u: 0.9, g: 1, run: 2.0, hold: 1.6 },
     { say: "The other branch lifts to a curve below the xy-plane, where f is negative.",
       sign: -1, from: 0.95, u: 0.5, g: 1, run: 1.6, hold: 1.8 },
     { say: "B: at (−1, −1) that curve reaches its highest point, f = −2. The level line is tangent again, and ∇g = −∇f.",
       u: 0, g: 1, run: 1.8, hold: 3.2 },
     { say: "Write the same curve as 1 − xy = 0: ∇g reverses and nothing else changes. Same way or opposite does not tell a minimum from a maximum.",
       u: 0, g: -1, run: 1.6, hold: 3.6 },
-    { say: "Your turn: move P with the slider, and drag the figure to look from anywhere.",
-      u: 0, g: 1, run: 1.4, hold: 1.4 }
+    { say: "Your turn: graph the pieces with the buttons, move P with the slider, and drag the figure to look from anywhere.",
+      u: 0, g: 1, run: 1.4, hold: 1.6 }
   ];
   var tour = { running: false, i: 0, timer: null, t: 0 };
   var btnTour = document.getElementById("btnTour");
@@ -722,7 +803,9 @@
     if (!tour.running) return;
     if (tour.i >= STORY.length) { stopTour(); return; }
     var beat = STORY[tour.i++];
-    if (beat.sign !== undefined) { st.sign = beat.sign; st.u = beat.from; update(); }
+    if (beat.sign !== undefined) { st.sign = beat.sign; st.u = beat.from; }
+    if (beat.show) Object.keys(beat.show).forEach(function (k) { show[k] = beat.show[k]; });
+    if (beat.sign !== undefined || beat.show) applyShow();
     say(beat.say);
     animateTo(beat.u, beat.g, beat.run, function () {
       if (!tour.running) return;
@@ -739,7 +822,10 @@
     ensureLoop();
     tourStep();
   }
-  function stopTour() {
+  // Stopped with its own button, or at its end, the tour leaves the picture
+  // complete.  Interrupted by any other control (keep = true), it leaves the
+  // picture as far as it had been built, so that the control acts on that.
+  function stopTour(keep) {
     tour.running = false;
     if (tour.timer) { window.clearTimeout(tour.timer); tour.timer = null; }
     tween = null;
@@ -748,9 +834,10 @@
     btnTour.classList.remove("running");
     uSlider.disabled = false; uSlider.style.opacity = "1";
     say("");
-    update();
+    if (!keep) Object.keys(show).forEach(function (k) { show[k] = true; });
+    applyShow();
   }
-  btnTour.addEventListener("click", function () { tour.running ? stopTour() : startTour(); });
+  btnTour.addEventListener("click", function () { tour.running ? stopTour(false) : startTour(); });
 
   // ---------- drag to orbit ----------
   var dragging = false, lastX = 0, lastY = 0;
@@ -777,13 +864,13 @@
 
   // ---------- controls ----------
   uSlider.addEventListener("input", function () {
-    if (tour.running) stopTour();
+    if (tour.running) stopTour(true);
     tween = null; st.gs = settledSign();
     st.u = parseFloat(uSlider.value) / 100 * UM;
     update();
   });
   function snapTo(sign) {
-    if (tour.running) stopTour();
+    if (tour.running) stopTour(true);
     var g = settledSign();
     if (st.sign !== sign) {             // come in along the other branch
       st.sign = sign; st.u = sign > 0 ? -0.9 : 0.9; st.gs = g; update();
@@ -793,7 +880,7 @@
   document.getElementById("btnA").addEventListener("click", function () { snapTo(1); });
   document.getElementById("btnB").addEventListener("click", function () { snapTo(-1); });
   document.getElementById("btnFlip").addEventListener("click", function () {
-    if (tour.running) stopTour();
+    if (tour.running) stopTour(true);
     animateTo(st.u, settledSign() > 0 ? -1 : 1, 0.9);
   });
   var btnSpin = document.getElementById("btnSpin");
@@ -861,11 +948,50 @@
   }
 
   fitScene();
-  update();
   window.addEventListener("resize", resize);
-  resize();
+  applyShow();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { LABELS.forEach(paintLabel); render(); });
+  }
+})();
+</script>
+<!-- m13-fullscreen-button -->
+<script>
+(function () {
+  "use strict";
+  var btn = document.createElement("button");
+  btn.id = "m13FsBtn";
+  btn.type = "button";
+  btn.title = "Full screen";
+  btn.setAttribute("aria-label", "Toggle full screen");
+  btn.innerHTML = "\u26f6";
+  btn.style.cssText = [
+    "position:fixed", "right:10px", "bottom:10px", "z-index:2147483647",
+    "width:34px", "height:34px", "border-radius:50%",
+    "border:1px solid rgba(127,127,127,.55)",
+    "background:rgba(20,22,30,.62)", "color:#ece6e2",
+    "font-size:17px", "line-height:1", "cursor:pointer", "padding:0",
+    "opacity:.55", "transition:opacity .15s"
+  ].join(";");
+  btn.addEventListener("mouseenter", function () { btn.style.opacity = "1"; });
+  btn.addEventListener("mouseleave", function () { btn.style.opacity = ".55"; });
+  btn.addEventListener("click", function () {
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: "m13-fullscreen-toggle" }, "*");
+        return;
+      } catch (e) { /* fall through to the standalone path */ }
+    }
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen();
+    }
+  });
+  function add() { document.body.appendChild(btn); }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", add);
+  } else {
+    add();
   }
 })();
 </script>
