@@ -294,18 +294,22 @@ the hyperbola at two points, and a line with <m>|c| \lt 2</m> misses
 the hyperbola altogether. The two lines in between, <m>x + y = 2</m>
 and <m>x + y = -2</m>, touch the hyperbola at a single point each, and
 those two points are the extrema. The picture suggests that there the
-level curve of <m>f</m> is <em>tangent</em> to the constraint curve, and
-the question below asks you to confirm it.
+level curve of <m>f</m> is <em>tangent</em> to the constraint curve.
+That is forced, in this example and in every other, and the question
+below asks why.
 </p>
 
 <exercise xml:id="exercise-lagrange-hyperbola-tangent">
 <title>True or False</title>
 <statement correct="yes">
 <p>
-At each of the two extrema found in
-<xref ref="example-lagrange-hyperbola"/>, the level curve of
-<m>f(x,y) = x + y</m> through that point is tangent to the constraint
-curve <m>xy = 1</m>.
+Suppose that <m>f</m> has a local maximum or a local minimum at a point
+<m>P</m> of the constraint curve <m>g(x,y) = 0</m>, as it does at
+<m>(1,1)</m> and <m>(-1,-1)</m> in
+<xref ref="example-lagrange-hyperbola"/>, and that
+<m>\nabla f \neq \mathbf 0</m> at <m>P</m>. Then the level curve of
+<m>f</m> through <m>P</m> cannot cross the constraint curve at
+<m>P</m>.
 </p>
 <p>
 Justify your answer fully: give a proof if the statement is true, or a
@@ -314,26 +318,31 @@ counterexample if it is false.
 </statement>
 <feedback>
 <p>
-The level curves of <m>f</m> through <m>(1,1)</m> and <m>(-1,-1)</m>
-are the lines <m>x + y = 2</m> and <m>x + y = -2</m>, both of slope
-<m>-1</m>. On the hyperbola <m>y = 1/x</m>, so its slope is
-<md>
-\frac{dy}{dx} = -\frac{1}{x^2},
-</md>
-which equals <m>-1</m> at <m>x = 1</m> and at <m>x = -1</m>. At each
-extremum the line and the hyperbola pass through the same point with
-the same slope, so they are tangent there.
+Let <m>c = f(P)</m>. Since <m>\nabla f \neq \mathbf 0</m> at <m>P</m>,
+the level curve <m>f = c</m> divides the points near <m>P</m> into two
+sides: on the side that <m>\nabla f</m> points to we have
+<m>f \gt c</m>, and on the other side <m>f \lt c</m>.
 </p>
 <p>
-Here is another way to see it. Substituting <m>y = 2 - x</m> into
-<m>xy = 1</m> gives
-<md>
-<mrow>x(2 - x) = 1 \amp\;\Rightarrow\; x^2 - 2x + 1 = 0</mrow>
-<mrow>\amp\;\Rightarrow\; (x - 1)^2 = 0,</mrow>
-</md>
-a double root: the line <m>x + y = 2</m> meets the hyperbola at
-<m>(1,1)</m> only, and touches it there without crossing it. The line
-<m>x + y = -2</m> does the same at <m>(-1,-1)</m>.
+Suppose the constraint curve crossed the level curve at <m>P</m>. A
+point travelling along the constraint curve would then pass through
+<m>P</m> from one side to the other, so just before <m>P</m> it would
+have <m>f \lt c</m> and just after <m>P</m> it would have
+<m>f \gt c</m>, or the other way round. Either way, <m>f</m> would take
+values both smaller and larger than <m>f(P)</m> on the constraint curve
+as close to <m>P</m> as we like, and <m>P</m> would be neither a local
+minimum nor a local maximum. This contradicts the hypothesis, so the
+constraint curve does not cross the level curve at <m>P</m>: it touches
+it and stays on one side.
+</p>
+<p>
+This is why the two curves are tangent at a constrained extremum. Two
+curves that meet at an angle cross each other, so two curves that meet
+without crossing have the same tangent line there. In
+<xref ref="fig-lagrange-hyperbola"/> the line <m>f = 3</m> crosses the
+hyperbola, and along the hyperbola <m>f</m> passes through the value
+<m>3</m> without stopping; the line <m>f = 2</m> only touches it, at the
+minimum.
 </p>
 </feedback>
 </exercise>
@@ -364,7 +373,10 @@ to the level curves of its function, so <m>\nabla f</m> is
 perpendicular to the level line and <m>\nabla g</m> is perpendicular to
 the hyperbola, which is the level curve <m>g = 0</m>. The two gradients
 are therefore collinear exactly where the two curves share a tangent
-line. We show next that none of this is an accident of the example.
+line. <xref ref="exercise-lagrange-hyperbola-tangent"/> shows that the
+tangency is no accident of the example, and the next subsubsection
+reaches the collinearity of the gradients directly, for any <m>f</m>
+and <m>g</m>.
 </p>
 </subsubsection>
 
