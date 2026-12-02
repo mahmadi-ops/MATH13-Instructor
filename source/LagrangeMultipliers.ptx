@@ -208,7 +208,7 @@ positive when they point the same way.
        width="100%" aspect="16:9"/>
 </figure>
 
-<p>
+<p component="hidden">
 <xref ref="fig-lagrange-level-curves"/> explains the condition
 <xref ref="eq-lagrange-collinear"/> by superposing the constraint curve
 <m>g(x,y) = 0</m> onto the family of level curves of <m>f(x,y)</m>, that
@@ -233,7 +233,7 @@ perpendicular to the same line at <m>(x^*,y^*)</m>, the level curve
 tangent at <m>(x^*,y^*)</m>.
 </p>
 
-<figure xml:id="fig-lagrange-level-curves">
+<figure xml:id="fig-lagrange-level-curves" component="hidden">
 <caption>
 The constraint curve <m>g(x,y)=0</m> superposed on the family of level
 curves of <m>f</m>, with <m>c_1 \lt c^* \lt c_3 \lt c_4 \lt c_5</m>. At
@@ -323,7 +323,8 @@ collinearity that matters.
 
 <figure xml:id="fig-lagrange-collinear-video">
 <caption>
-<xref ref="fig-lagrange-level-curves"/>, set moving. A point travels
+The constraint curve <m>g(x,y) = 0</m> among the level curves of
+<m>f</m>. A point travels
 along the constraint curve from <m>(x_1,y_1)</m> to <m>(x_2,y_2)</m>
 carrying the unit tangent <m>\hat{T}</m> (blue) and <m>\nabla f</m>
 (red); the shaded band on <m>\hat{T}</m> is the component of
