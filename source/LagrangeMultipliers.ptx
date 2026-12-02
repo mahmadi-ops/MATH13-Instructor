@@ -283,6 +283,34 @@ else. Press <q>Play</q> for a guided tour.
 </interactive>
 </figure>
 
+<figure xml:id="fig-int-lagrange-hyperbola-3d-manim">
+<caption>
+The same picture in space: over the hyperbola the plane
+<m>z = x + y</m> carries two curves, and a horizontal line on the plane
+touches each of them at its lowest or its highest point.
+</caption>
+<interactive xml:id="interactive-lagrange-hyperbola-3d-manim" iframe="lagrange-hyperbola-3d-manim.html" width="100%" aspect="5:6">
+<instructions>
+<p>
+The red sheet is the graph of <m>f</m>, the plane <m>z = x + y</m>, and
+the two light blue curves are the part of it over the hyperbola
+<m>xy = 1</m>, which lies on the <m>xy</m>-plane. Move <m>P</m> along
+the hyperbola with the slider. The red line through <m>P</m> is the
+level curve of <m>f</m>. Lifted to its height <m>f(P)</m> it is a
+horizontal line on the plane, and it meets the blue curve at two
+points. At <m>A(1,1)</m> the two points merge at the lowest point of
+the upper curve, and at <m>B(-1,-1)</m> at the highest point of the
+lower one: there the level line is tangent to the hyperbola, and the
+gradients <m>\nabla f</m> and <m>\nabla g</m>, drawn on the
+<m>xy</m>-plane, are collinear. The buttons snap <m>P</m> to the two
+extrema, and <q>write <m>g</m> as <m>1 - xy</m></q> reverses
+<m>\nabla g</m>. Press <q>Play</q> for a guided tour, drag the figure
+to view it from a different angle, or press <q>Spin</q>.
+</p>
+</instructions>
+</interactive>
+</figure>
+
 <p>
 First, look at the gradients. Because <m>f</m> is linear, its gradient
 is the same vector at every point, while the gradient of <m>g</m>
