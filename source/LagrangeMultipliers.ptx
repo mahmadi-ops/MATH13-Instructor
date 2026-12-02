@@ -257,6 +257,32 @@ visible, and at <m>(-1,-1)</m> they point in opposite directions.
 </image>
 </figure>
 
+<figure xml:id="fig-int-lagrange-hyperbola-manim">
+<caption>
+<xref ref="fig-lagrange-hyperbola"/>, to explore: a point <m>P</m> on
+the hyperbola carries <m>\nabla f</m>, <m>\nabla g</m> and the level
+line of <m>f</m> through it.
+</caption>
+<interactive xml:id="interactive-lagrange-hyperbola-manim" iframe="lagrange-hyperbola-manim.html" width="100%" aspect="5:6">
+<instructions>
+<p>
+Drag the point <m>P</m> along either branch of the hyperbola
+<m>xy = 1</m>, or use the slider. The glowing red line is the level
+curve of <m>f</m> through <m>P</m>. It cuts the branch at a second
+point, shown as a ring, and the reading at the lower left gives the
+angle between <m>\nabla f</m> and <m>\nabla g</m>. As <m>P</m> comes up
+to <m>A(1,1)</m> or <m>B(-1,-1)</m> the ring runs into <m>P</m>, the
+level line only touches the hyperbola, and the angle falls to
+<m>0^\circ</m> or rises to <m>180^\circ</m>: the two gradients are
+collinear exactly where the level line is tangent. The buttons snap
+<m>P</m> to the two extrema, and <q>write <m>g</m> as
+<m>1 - xy</m></q> reverses <m>\nabla g</m> without moving anything
+else. Press <q>Play</q> for a guided tour.
+</p>
+</instructions>
+</interactive>
+</figure>
+
 <p>
 First, look at the gradients. Because <m>f</m> is linear, its gradient
 is the same vector at every point, while the gradient of <m>g</m>
