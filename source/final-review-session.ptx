@@ -25,6 +25,19 @@
   m13-fullscreen-toggle to this page, as the other interactives do (see
   assets/custom.js), and the enlarged frame switches to slides by itself.
 
+  The seven 3D figures (Dec 3, 2026, at the instructor's request): the
+  deck lays each WebGL frame out two or three times larger and scales it
+  back down, so they are drawn at the screen's full resolution; the
+  hyperboloid, saddle, cylinder and cone are softly lit; and the stills
+  are 1200-pixel renders of the same figures. The Asymptote renderer
+  embedded in each figure draws the labels last, over everything, so a
+  label inside or behind a translucent surface, such as (1,0,0) on the
+  hyperboloid, is readable and stays on its point when the figure is
+  rotated. (Labels were first brought forward by moving them toward the
+  viewer, which made them drift off their points under rotation; that
+  was undone.) A new build of the deck would have to be given these
+  changes again.
+
   Three books carry this section, identical apart from the book address in
   the component="print" paragraph: MATH13-Skeletal-Instructor and
   MATH13-Instructor, where it is live, and the student book
