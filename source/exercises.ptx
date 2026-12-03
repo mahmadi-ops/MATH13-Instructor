@@ -80,6 +80,11 @@ posted the same way.
 <!-- The rest of the extreme values and Lagrange multipliers problems. -->
 <xi:include href="review-problems-4.ptx"/>
 
+<!-- ================= Final Exam Review ================= -->
+<!-- The slides of the in-class review: twelve problems with solutions, chosen from a menu. -->
+<!-- The last section of the chapter and of the book. -->
+<xi:include href="final-review-session.ptx"/>
+
 <conclusion>
 <assemblage xml:id="assemblage-tutor-guide">
 <title>Using the AI Tutor</title>

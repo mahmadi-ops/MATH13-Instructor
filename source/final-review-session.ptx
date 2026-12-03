@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Final Exam Review: the slides of the in-class review.
+
+  The deck is a single HTML file, assets/final-review-slides.html
+  (Dec 2026); it is served from the external directory and embedded here
+  in an iframe, with a link to open it full size, the way the MATH 14 book
+  embeds its own final review (final-review-session.ptx there).
+
+  Twelve problems in one part, in numerical order, each followed by its
+  solution slides. The first slide is a menu of the twelve problems by
+  topic, and "Menu" in the top bar (or the M key) comes back to it from
+  any slide. At the instructor's request the deck has no timers and is not
+  split into two sessions. It is the menu copy of the instructor's review
+  deck; the two copies in the order each section voted for are separate
+  files and are not in this book.
+
+  "Save as PDF" in the deck's top bar prints the whole deck through the
+  browser's print window: 27 pages of 13.333 by 7.5 inches, one slide to a
+  page, every step shown, the 3D figures as their still pictures. Pressed
+  inside the frame, it opens the deck in a tab of its own and prints there.
+
+  The frame in the book is narrower than 720 pixels, so the deck opens
+  there as one scrolling page. Its "Full screen" button posts
+  m13-fullscreen-toggle to this page, as the other interactives do (see
+  assets/custom.js), and the enlarged frame switches to slides by itself.
+
+  Three books carry this section, identical apart from the book address in
+  the component="print" paragraph: MATH13-Skeletal-Instructor and
+  MATH13-Instructor, where it is live, and the student book
+  M13-Skeletal-Notes, where it was added unposted on Dec 2, 2026, at the
+  instructor's request; there `scripts/desk_action.py post-notes
+  final-review-session` posts it. Keep the three copies, and the three
+  copies of the deck, identical. The Posting Desk panel does not list it.
+
+  The "sec-exercises-" id prefix lets assets/custom.css hide its number
+  like the rest of the chapter. Included at the very end of exercises.ptx,
+  after Review Problems #4. The frame and the paragraph about it are
+  component="web"; the PDF gets the component="print" paragraph instead.
+-->
+<section xml:id="sec-exercises-final-review-session" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>Final Exam Review</title>
+
+  <p>
+    The slides of the final exam review: twelve problems, each followed by
+    its solution. The first slide is a menu of the twelve problems by
+    topic. Choose a problem there; <q>Menu</q>, at the top, comes back to
+    the list from anywhere.
+  </p>
+
+  <p component="web">
+    In the frame below the slides open as one scrolling page.
+    <q>Full screen</q>, at the top of the frame, turns them into a
+    presentation, where <q>Next</q> (or the right arrow key) moves on one
+    step or one slide at a time. <q>Save as PDF</q> saves the whole
+    presentation, one slide to a page with every solution shown in full:
+    choose <q>Save as PDF</q> as the destination in the print window that
+    opens. You can also
+    <url href="external/final-review-slides.html" visual="">open the slides full size in a new tab</url>.
+  </p>
+
+  <p component="print">
+    The slides are in the online version of these notes:
+    <url href="https://mahmadi-ops.github.io/MATH13-Instructor/sec-exercises-final-review-session.html" visual="mahmadi-ops.github.io/MATH13-Instructor/sec-exercises-final-review-session.html"/>.
+  </p>
+
+  <interactive component="web" xml:id="interactive-final-review-slides" iframe="final-review-slides.html" width="100%" aspect="4:3">
+    <instructions>
+      <p>
+        <q>Menu</q> lists the twelve problems. <q>Present</q> switches
+        between one scrolling page and one slide at a time,
+        <q>Keys</q> lists the keyboard shortcuts, and <q>Save as PDF</q>
+        prints every slide, one to a page.
+      </p>
+    </instructions>
+  </interactive>
+</section>

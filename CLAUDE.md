@@ -164,6 +164,19 @@ an assignment should be made in both books, or copied across from the
 skeletal book, so the two stay identical. The skeletal rule below still
 applies to anything posted here.
 
+The chapter ends with one more section, `final-review-session.ptx` (page
+`sec-exercises-final-review-session.html`, after Review Problems #4,
+added Dec 2026 and live): it embeds the instructor's final exam review
+deck, `assets/final-review-slides.html`, in an iframe, twelve problems
+with solutions chosen from a menu, with a Save as PDF button. The same
+section and deck are in MATH13-Skeletal-Instructor (live) and
+M13-Skeletal-Notes (added unposted); keep the three copies identical
+apart from the book address in its print paragraph. Its
+`sec-exercises-` id is what the unnumbered-chapter rules in
+`assets/custom.css` match. The deck is one self-contained file built
+outside these repositories, so replace the whole file rather than
+editing it.
+
 **Hidden binomial-series material.** Everything that uses the binomial
 series outside its own section (the starred problems of Assignment 3 and
 Review Problems #1, and the sentences that cite the section) is marked
