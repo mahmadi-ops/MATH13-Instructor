@@ -46,6 +46,12 @@
   final-review-session` posts it. Keep the three copies, and the three
   copies of the deck, identical. The Posting Desk panel does not list it.
 
+  In the slides view every slide fits the screen (Dec 4, 2026, at the
+  instructor's request): a slide that would have to scroll, up or down or
+  sideways, gets a smaller type size until it does not, and its formulas
+  and figures shrink with it. A new build of the deck would need this
+  again.
+
   The "sec-exercises-" id prefix lets assets/custom.css hide its number
   like the rest of the chapter. Included at the very end of exercises.ptx,
   after Review Problems #4. The frame and the paragraph about it are
