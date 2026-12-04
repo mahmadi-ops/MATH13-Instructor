@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extrema of f = x + y on the hyperbola xy = 1, in space -- animated</title>
+<!-- The same two families the book itself loads (see pretext-html.xsl), so the
+     figure's lettering matches the surrounding page rather than the reader's
+     system UI font: Open Sans for text, PT Serif for the mathematics. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wdth,wght@75..100,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>
+  /* Manim-style palette: dark stage, saturated accents, light serif math.
+     Kept in step with lagrange-hyperbola-manim.html, the flat figure this
+     one lifts into space, and with gradient-max-directions-3d-manim.html,
+     on which its three-dimensional stage is built.  The colours follow the
+     video of the same example (lagrange_hyperbola.py): everything about the
+     constraint g is green, the plane, the level lines of f and grad f are
+     red, the curves above the hyperbola are light blue, and the two extrema
+     are yellow. */
+  :root {
+    --bg:        #06070a;
+    --panel:     #101218;
+    --edge:      #262a36;
+    --ink:       #ece6e2;   /* manim's off-white text */
+    --dim:       #9aa0ad;
+    --blue:      #58c4dd;
+    --green:     #83c167;
+    --yellow:    #ffe14d;
+    --red:       #fc6255;
+    --gold:      #f0ac5f;
+    --sans:  "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "PT Serif", "Times New Roman", Times, serif;
+  }
+  /* The figure is framed by the page at a fixed aspect ratio, so it lays out
+     as a column that exactly fills the iframe: the panel takes what it needs
+     and the stage takes the rest. */
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden;
+               background: var(--bg); }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  #app { width: 100%; height: 100%; box-sizing: border-box;
+         display: flex; flex-direction: column; }
+
+  #stage { position: relative; width: 100%; background: var(--bg);
+           flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  canvas { display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  .overlay { position: absolute; pointer-events: none; }
+
+  #eqcard {
+    top: 12px; left: 14px;
+    padding: 9px 13px 10px 13px;
+    background: rgba(16,18,24,0.78);
+    border: 1px solid var(--edge);
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    line-height: 1.45;
+  }
+  .math { font-family: var(--serif); font-size: 18px; }
+  .math i, .var { font-style: italic; }
+  .math b { font-weight: 700; font-style: normal; }
+  .math sub { font-size: 70%; }
+  #caseName {
+    font-size: 17px; font-weight: 600; letter-spacing: .2px;
+    font-family: var(--serif);
+    font-variant-numeric: tabular-nums;
+    transition: color .3s ease;
+  }
+  #caseCond { font-size: 13px; color: var(--dim); max-width: 250px; }
+
+  #meter {
+    left: 14px; bottom: 12px;
+    padding: 8px 12px 9px 12px;
+    background: rgba(16,18,24,0.78);
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    font-size: 13px; color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+  #meter b { color: var(--ink); font-weight: 600; }
+  #meter .m { font-family: var(--serif); }
+  #meter .m i { font-style: italic; }
+  #bar {
+    position: relative; margin-top: 6px;
+    width: 190px; height: 5px; border-radius: 3px;
+    /* collinear at both ends of the scale, 0 and 180 degrees */
+    background: linear-gradient(to right, var(--yellow) 0%, #3a3f4d 22%,
+                                #3a3f4d 78%, var(--yellow) 100%);
+    opacity: .8;
+  }
+  #barKnob {
+    position: absolute; top: -3px; width: 3px; height: 11px;
+    background: var(--ink); border-radius: 2px;
+    transition: left .12s linear;
+  }
+  #meetLine { margin-top: 6px; }
+
+  /* centred by its margins, not by a transform: a box placed at left: 50%
+     is only allowed half the stage, which sets a long caption in a column */
+  #caption {
+    left: 10%; right: 10%; margin: 0 auto; width: fit-content;
+    bottom: 76px;
+    text-align: center; font-size: 15px; line-height: 1.4;
+    background: rgba(6,7,10,0.84);
+    padding: 7px 14px; border-radius: 6px;
+    opacity: 0; transition: opacity .45s ease;
+  }
+  #caption.show { opacity: 1; }
+
+  #panel {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--edge);
+    background: var(--panel);
+    padding: 9px 12px 11px 12px;
+    box-sizing: border-box;
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .row + .row { margin-top: 9px; }
+  .lbl { font-size: 13px; color: var(--dim); }
+
+  button {
+    font: inherit; font-size: 13.5px;
+    padding: 5px 12px; border-radius: 999px;
+    color: var(--ink); background: #1a1d26;
+    border: 1px solid var(--edge);
+    cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+  }
+  button:hover { background: #232734; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.active { color: #06070a; font-weight: 600; }
+  button .math { font-size: 15px; }
+  #btnA.active, #btnB.active { background: var(--yellow); border-color: var(--yellow); }
+  #btnFlip.active { background: var(--green); border-color: var(--green); }
+  #btnTour.running { background: var(--blue); border-color: var(--blue); color: #06070a; font-weight: 600; }
+  #btnSpin.active  { background: var(--blue); border-color: var(--blue); color: #06070a; font-weight: 600; }
+  /* the graphing buttons light up in the colour of what they graph, so the
+     row doubles as a legend */
+  #tgPlane.active, #tgF.active { background: var(--red); border-color: var(--red); }
+  #tgCon.active, #tgG.active { background: var(--green); border-color: var(--green); }
+  #tgLift.active { background: #9cdceb; border-color: #9cdceb; }
+
+  /* the row stops short of the full-screen button, which the book's shared
+     block pins to the lower right corner of every interactive */
+  .sliderRow { display: flex; align-items: center; gap: 10px; padding-right: 40px; }
+  .sliderRow .name {
+    font-size: 14px; min-width: 150px;
+    font-family: var(--serif);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type=range] {
+    flex: 1; min-width: 120px; height: 22px;
+    -webkit-appearance: none; appearance: none; background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 3px; border-radius: 2px; background: var(--edge);
+  }
+  input[type=range]::-moz-range-track {
+    height: 3px; border-radius: 2px; background: var(--edge);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; margin-top: -5.5px;
+    border-radius: 50%; background: var(--blue); border: none; cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border: none;
+    border-radius: 50%; background: var(--blue); cursor: pointer;
+  }
+
+  .short { display: none; }
+
+  /* On a phone the card and the meter stay on the picture, where its upper
+     left and lower left corners hold only level lines, and shrink: a stacked
+     card would take a third of the stage from a figure this small. */
+  @media (max-width: 560px) {
+    #eqcard { top: 6px; left: 6px; padding: 5px 8px 6px 8px; line-height: 1.3; }
+    .math { font-size: 13.5px; }
+    #caseName { font-size: 13.5px; }
+    #caseCond { display: none; }
+    #panel { padding: 7px 10px 8px 10px; }
+    .row + .row { margin-top: 7px; }
+    .lbl { display: none; }
+    .row { gap: 5px; }
+    button { font-size: 12px; padding: 4px 8px; }
+    button .math { font-size: 13px; }
+    .sliderRow .name { min-width: 124px; font-size: 13px; }
+    #meter { font-size: 12px; padding: 5px 8px 6px 8px; left: 6px; bottom: 6px; }
+    #bar { width: 84px; margin-top: 4px; }
+    #meetLine, .long { display: none; }
+    .short { display: inline; }
+    #caption { font-size: 12.5px; left: 3%; right: 3%; bottom: 46px; padding: 5px 9px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="eqcard" class="overlay">
+      <div class="math" style="color:#ff9d93"><i>z</i> = <i>f</i>(<i>x</i>,&#8202;<i>y</i>) = <i>x</i> + <i>y</i></div>
+      <div class="math" style="color:#a9d994" id="gLine"><i>g</i>(<i>x</i>,&#8202;<i>y</i>) = <i>xy</i> &minus; 1 = 0</div>
+      <div class="math" style="color:#9cdceb" id="hLine"><i>f</i>(<i>x</i>,&#8202;1/<i>x</i>) = <i>x</i> + 1/<i>x</i></div>
+      <div id="caseName"><i>f</i>(<i>P</i>) = 2.37</div>
+      <div id="caseCond"></div>
+    </div>
+
+    <div id="meter" class="overlay">
+      <span class="long">angle between <span class="m">&#8711;<i>f</i></span> and
+      <span class="m">&#8711;<i>g</i></span></span><span class="short m"><i>&theta;</i></span> = <b id="angVal">28&deg;</b>
+      <div id="bar"><div id="barKnob" style="left:0px"></div></div>
+      <div id="meetLine">the level line meets this branch at <b id="meetVal">2 points</b></div>
+    </div>
+
+    <div id="caption" class="overlay"></div>
+  </div>
+
+  <div id="panel">
+    <div class="row">
+      <span class="lbl">Graph:</span>
+      <button id="tgPlane" title="the graph of f: the plane z = x + y">plane</button>
+      <button id="tgCon" title="the constraint g = 0: the hyperbola xy = 1 on the xy-plane">constraint</button>
+      <button id="tgLift" title="f with the constraint plugged in: z = x + 1/x, the part of the plane over the hyperbola"><span class="math"><i>f</i></span> on <span class="long">the constraint</span><span class="short">it</span></button>
+      <button id="tgF" title="the gradient of f at P"><span class="math">&#8711;<i>f</i></span></button>
+      <button id="tgG" title="the gradient of g at P"><span class="math">&#8711;<i>g</i></span></button>
+      <span style="flex:1"></span>
+      <button id="tgAll" title="hide everything, or bring everything back">Clear</button>
+    </div>
+    <div class="row">
+      <span class="lbl">Snap to:</span>
+      <button id="btnA">A: (1,&#8202;1)</button>
+      <button id="btnB">B: (&minus;1,&#8202;&minus;1)</button>
+      <button id="btnFlip" title="write the constraint as 1 - xy = 0"><span class="long">write </span><span class="math"><i>g</i></span> as 1 &minus; <span class="math"><i>xy</i></span></button>
+      <span style="flex:1"></span>
+      <button id="btnTour">&#9654;<span class="long">&nbsp;Play</span></button>
+      <button id="btnSpin" title="turn the figure slowly"><span class="short">&#8635;</span><span class="long">Spin</span></button>
+    </div>
+    <div class="row sliderRow">
+      <span class="name"><i>P</i> = (<span id="pVal">0.55, 1.82</span>)</span>
+      <input type="range" id="uSlider" min="-100" max="100" step="1" value="-50"
+             aria-label="position of the point P along its branch of the hyperbola">
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // Manim colour constants, so the palette below reads the way a Scene would.
+  var GREEN_C = 0x83c167, YELLOW = 0xffe14d, RED_C = 0xfc6255,
+      RED_D = 0xcf5044, RED_DIM = 0xa8473f,
+      BLUE_B = 0x9cdceb, GREY = 0x8a8f9c, INK = 0xece6e2;
+
+  // ---------- the construction: f = x + y over the hyperbola xy = 1 ----------
+  // A branch is traced as (e^u, e^-u), and its mirror image in the origin, so
+  // u = 0 is the extremum on either branch and f = 2 cosh u, or -2 cosh u.
+  var L = 3.4;                          // the half-width of the drawn xy-plane
+  var ZMAX = 4;                         // the plane is drawn for |x + y| <= 4
+  var ZS = 0.6;                         // heights are drawn at this scale, so
+                                        // the stage is not twice as tall as wide
+  var UM = 1.19;                        // a branch is drawn for |u| <= UM
+  var SIDE = 0.07;                      // each arrow is set this far to one side
+                                        // of P, so both are seen when they agree
+  var st = { sign: 1, u: -0.6, gs: 1 }; // branch, position, and the sign of g
+  // what is graphed: the plane, the constraint curve, f with the constraint
+  // plugged in (the curves the plane carries over the hyperbola), and the two
+  // gradients.  Each has a button, and the tour turns them on one by one.
+  var show = { plane: true, con: true, lift: true, gf: true, gg: true };
+
+  function W(x, y, f) { return new THREE.Vector3(x, y, ZS * f); }
+  function Pxy() {
+    return { x: st.sign * Math.exp(st.u), y: st.sign * Math.exp(-st.u) };
+  }
+  function angleDeg(p) {                // between grad f = <1,1> and grad g
+    var gx = st.gs * p.y, gy = st.gs * p.x;
+    var n = Math.SQRT2 * Math.hypot(gx, gy);
+    if (n < 1e-9) return NaN;
+    var c = Math.max(-1, Math.min(1, (gx + gy) / n));
+    return Math.acos(c) * 180 / Math.PI;
+  }
+  // the two ends of the line x + y = c inside the square |x|, |y| <= L
+  function lineEnds(c) {
+    var lo = Math.max(-L, c - L), hi = Math.min(L, c + L);
+    return [{ x: lo, y: c - lo }, { x: hi, y: c - hi }];
+  }
+  function fmt(n) { return (n < 0 ? "−" : "") + Math.abs(n).toFixed(2); }
+
+  // ---------- renderer / scene ----------
+  var stage = document.getElementById("stage");
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x06070a);
+
+  var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+  camera.up.set(0, 0, 1);
+
+  var CENTER = new THREE.Vector3(0, 0, 0);
+  var CLOUD = [];
+  // The opening view is the video's: across the slope from the side of the
+  // negative y axis, so the plane rises to the right and away.
+  var THETA0 = -1.78, PHI0 = 1.20;
+  var radius = 16, theta = THETA0, phiCam = PHI0;
+  var band = 1, aspect = 1;
+
+  var _e = new THREE.Vector3(), _up = new THREE.Vector3(), _rt = new THREE.Vector3();
+  function computeRadius() {
+    _e.set(Math.sin(phiCam) * Math.cos(theta), Math.sin(phiCam) * Math.sin(theta),
+           Math.cos(phiCam));
+    _up.set(0, 0, 1).addScaledVector(_e, -_e.z);
+    if (_up.lengthSq() < 1e-9) _up.set(0, 1, 0); else _up.normalize();
+    _rt.crossVectors(_up, _e).normalize();
+    var tanHalf = Math.tan(camera.fov * Math.PI / 360);
+    var tanV = tanHalf * band, tanH = tanHalf * aspect;
+    var r = 1;
+    for (var i = 0; i < CLOUD.length; i++) {
+      var d = CLOUD[i], along = d.dot(_e);
+      r = Math.max(r, along + Math.abs(d.dot(_up)) / tanV,
+                      along + Math.abs(d.dot(_rt)) / tanH);
+    }
+    radius = 1.04 * r;
+    camera.far = 2.2 * radius;
+    camera.updateProjectionMatrix();
+  }
+  function placeCamera() {
+    computeRadius();
+    camera.position.set(
+      radius * Math.sin(phiCam) * Math.cos(theta),
+      radius * Math.sin(phiCam) * Math.sin(theta),
+      radius * Math.cos(phiCam)).add(CENTER);
+    camera.lookAt(CENTER.x, CENTER.y, CENTER.z);
+  }
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.70));
+  var key = new THREE.DirectionalLight(0xffffff, 0.55); key.position.set(5, -3, 6);
+  var fill = new THREE.DirectionalLight(0xffd0c8, 0.25); fill.position.set(-4, -5, 2);
+  scene.add(key); scene.add(fill);
+
+  // ---------- text sprites, in the book's serif ----------
+  var LABELS = [];
+  function paintLabel(rec) {
+    var s = 256, cv = document.createElement("canvas");
+    cv.width = cv.height = s;
+    var g = cv.getContext("2d");
+    g.font = (rec.upright ? "" : "italic ") + (rec.px || 104) +
+             'px "PT Serif", "Times New Roman", Times, serif';
+    g.fillStyle = rec.color;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(rec.text, s / 2, s / 2);
+    var tex = new THREE.CanvasTexture(cv);
+    tex.minFilter = THREE.LinearFilter;
+    if (rec.sprite.material.map) rec.sprite.material.map.dispose();
+    rec.sprite.material.map = tex;
+    rec.sprite.material.needsUpdate = true;
+  }
+  function makeLabel(text, cssColor, size, opts) {
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      transparent: true, depthTest: false }));
+    var k = size || 1.0;
+    sp.scale.set(k, k, 1);
+    var rec = { sprite: sp, text: text, color: cssColor, size: k,
+                upright: opts && opts.upright, px: opts && opts.px };
+    LABELS.push(rec);
+    paintLabel(rec);
+    return sp;
+  }
+
+  // ---------- small builders ----------
+  function seg(a, b, color, opacity, parent) {
+    var line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]),
+      new THREE.LineBasicMaterial({ color: color, transparent: true,
+                                    opacity: opacity === undefined ? 1 : opacity }));
+    (parent || scene).add(line);
+    return line;
+  }
+  function dashed(a, b, color, opacity, parent) {
+    var line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]),
+      new THREE.LineDashedMaterial({ color: color, dashSize: 0.13, gapSize: 0.09,
+                                     transparent: true, opacity: opacity }));
+    line.computeLineDistances();
+    (parent || scene).add(line);
+    return line;
+  }
+  function ball(p, r, color, parent) {
+    var m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 18),
+      new THREE.MeshBasicMaterial({ color: color }));
+    m.position.copy(p);
+    (parent || scene).add(m);
+    return m;
+  }
+  // glowing tubes, as in the book's other three-dimensional figures
+  function tube(points, color, r, parent, glow) {
+    if (points.length < 2) return;
+    var curve = points.length === 2
+      ? new THREE.LineCurve3(points[0], points[1])
+      : new THREE.CatmullRomCurve3(points, false);
+    var n = points.length === 2 ? 1 : Math.max(48, points.length * 2);
+    var host = parent || scene;
+    host.add(new THREE.Mesh(new THREE.TubeGeometry(curve, n, r, 10, false),
+      new THREE.MeshBasicMaterial({ color: color })));
+    if (glow === false) return;
+    host.add(new THREE.Mesh(new THREE.TubeGeometry(curve, n, r * 2.7, 10, false),
+      new THREE.MeshBasicMaterial({
+        color: color, transparent: true, opacity: 0.20,
+        blending: THREE.AdditiveBlending, depthWrite: false })));
+  }
+
+  // ---------- axes ----------
+  (function buildAxes() {
+    var mat = new THREE.LineBasicMaterial({ color: GREY, transparent: true, opacity: 0.55 });
+    var tipMat = new THREE.MeshBasicMaterial({ color: GREY, transparent: true, opacity: 0.75 });
+    var A = L + 0.55, ZA = ZS * (ZMAX + 0.7);
+    [{ v: new THREE.Vector3(1, 0, 0), rot: [0, 0, -Math.PI / 2], t: "x", lo: -A, hi: A },
+     { v: new THREE.Vector3(0, 1, 0), rot: [0, 0, 0],            t: "y", lo: -A, hi: A },
+     { v: new THREE.Vector3(0, 0, 1), rot: [Math.PI / 2, 0, 0],  t: "z", lo: -ZA, hi: ZA }
+    ].forEach(function (d) {
+      var a = d.v.clone().multiplyScalar(d.lo), b = d.v.clone().multiplyScalar(d.hi);
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), mat));
+      var tip = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 14), tipMat);
+      tip.position.copy(b);
+      tip.rotation.set(d.rot[0], d.rot[1], d.rot[2]);
+      scene.add(tip);
+      var lab = makeLabel(d.t, "#9aa0ad", 1.0);
+      lab.position.copy(d.v.clone().multiplyScalar(d.hi + 0.42));
+      scene.add(lab);
+    });
+  })();
+
+  // the fixed parts of the three things that can be graphed
+  var planeGroup = new THREE.Group(), conGroup = new THREE.Group(),
+      liftGroup = new THREE.Group();
+  scene.add(planeGroup); scene.add(conGroup); scene.add(liftGroup);
+
+  // ---------- the xy-plane the construction stands on ----------
+  (function buildFloor() {
+    var c = [new THREE.Vector3(-L, -L, 0), new THREE.Vector3(L, -L, 0),
+             new THREE.Vector3(L, L, 0), new THREE.Vector3(-L, L, 0)];
+    var pos = [];
+    [0, 1, 2, 0, 2, 3].forEach(function (i) { pos.push(c[i].x, c[i].y, c[i].z); });
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      color: 0x8a8f9c, transparent: true, opacity: 0.10,
+      side: THREE.DoubleSide, depthWrite: false })));
+    var loop = c.slice(); loop.push(c[0]);
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(loop),
+      new THREE.LineBasicMaterial({ color: GREY, transparent: true, opacity: 0.45 })));
+    // where the plane z = x + y passes through it
+    seg(new THREE.Vector3(-L, L, 0.004), new THREE.Vector3(L, -L, 0.004), GREY, 0.75,
+        planeGroup);
+    // the two level lines of f that are tangent to the hyperbola
+    [2, -2].forEach(function (c2) {
+      var e = lineEnds(c2);
+      seg(new THREE.Vector3(e[0].x, e[0].y, 0.006), new THREE.Vector3(e[1].x, e[1].y, 0.006),
+          RED_DIM, 0.9, conGroup);
+    });
+  })();
+
+  // ---------- the plane z = x + y, checkerboard-shaded the way manim shades one ----------
+  // It is drawn over the part of the square where |x + y| <= ZMAX, a hexagon,
+  // in strips between the level lines x + y = c for whole numbers c.  The
+  // half above the xy-plane is drawn brighter than the half below.
+  (function buildPlane() {
+    var nv = 10;
+    function Q(s, v) {
+      var d = v * (2 * L - Math.abs(s));
+      return W((s + d) / 2, (s - d) / 2, s);
+    }
+    function half(s0, s1, opacity) {
+      var pos = [], col = [];
+      var cA = new THREE.Color(RED_D), cB = new THREE.Color(0xa83c33);
+      for (var i = s0; i < s1; i++) {
+        for (var j = 0; j < nv; j++) {
+          var v0 = -1 + 2 * j / nv, v1 = -1 + 2 * (j + 1) / nv;
+          var a = Q(i, v0), b = Q(i + 1, v0), c = Q(i + 1, v1), d = Q(i, v1);
+          [a, b, c, a, c, d].forEach(function (p) { pos.push(p.x, p.y, p.z); });
+          var cc = ((i + j + 64) % 2 === 0) ? cA : cB;
+          for (var k = 0; k < 6; k++) col.push(cc.r, cc.g, cc.b);
+        }
+      }
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      geo.computeVertexNormals();
+      planeGroup.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({
+        vertexColors: true, transparent: true, opacity: opacity,
+        side: THREE.DoubleSide, depthWrite: false, shininess: 30 })));
+    }
+    half(0, ZMAX, 0.27);
+    half(-ZMAX, 0, 0.14);
+    // its edge
+    var rim = [Q(-ZMAX, -1), Q(0, -1), Q(ZMAX, -1), Q(ZMAX, 1), Q(0, 1), Q(-ZMAX, 1), Q(-ZMAX, -1)];
+    planeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rim),
+      new THREE.LineBasicMaterial({ color: RED_D, transparent: true, opacity: 0.55 })));
+  })();
+
+  // ---------- the hyperbola on the xy-plane, and the curves it lifts to ----------
+  (function buildCurves() {
+    [1, -1].forEach(function (s) {
+      var flat = [], up = [], N = 70;
+      for (var i = 0; i <= N; i++) {
+        var u = -UM + 2 * UM * i / N;
+        var x = s * Math.exp(u), y = s * Math.exp(-u);
+        flat.push(new THREE.Vector3(x, y, 0.012));
+        up.push(W(x, y, x + y));
+      }
+      tube(flat, GREEN_C, 0.030, conGroup);
+      tube(up, BLUE_B, 0.034, liftGroup);
+    });
+    var lab = makeLabel("xy = 1", "#83c167", 1.7, { px: 60 });
+    lab.position.set(-3.05, -0.82, 0.05);
+    conGroup.add(lab);
+  })();
+
+  // ---------- the two extrema, on the xy-plane and on the plane above ----------
+  (function buildExtrema() {
+    [[1, 1, "A"], [-1, -1, "B"]].forEach(function (q) {
+      ball(new THREE.Vector3(q[0], q[1], 0.012), 0.062, YELLOW, conGroup);
+      ball(W(q[0], q[1], q[0] + q[1]), 0.075, YELLOW, liftGroup);
+      dashed(new THREE.Vector3(q[0], q[1], 0), W(q[0], q[1], q[0] + q[1]), YELLOW, 0.75,
+             liftGroup);
+    });
+  })();
+  var labA = makeLabel("A", "#ffe14d", 0.85, { upright: true, px: 96 });
+  var labB = makeLabel("B", "#ffe14d", 0.85, { upright: true, px: 96 });
+  // A is named above the low point of its curve and B below the high point
+  // of the other, inside the two curves, clear of what happens on the floor
+  labA.position.copy(W(1, 1, 2)).add(new THREE.Vector3(0, 0, 0.46));
+  labB.position.copy(W(-1, -1, -2)).add(new THREE.Vector3(0, 0, -0.46));
+  liftGroup.add(labA); liftGroup.add(labB);
+
+  // ---------- everything that moves with P ----------
+  var movGroup = new THREE.Group();
+  scene.add(movGroup);
+  var labF = makeLabel("∇f", "#fc6255", 1.05);
+  var labG = makeLabel("∇g", "#83c167", 1.05);
+  var labP = makeLabel("P", "#ece6e2", 0.95);
+  scene.add(labF); scene.add(labG); scene.add(labP);
+
+  function clearMov() {
+    while (movGroup.children.length) {
+      var m = movGroup.children.pop();
+      if (m.geometry) m.geometry.dispose();
+      if (m.material) m.material.dispose();
+    }
+  }
+
+  // an arrow lying on the xy-plane: a thin tube with a cone for its head
+  function arrowOnGround(x0, y0, vx, vy, color) {
+    var len = Math.hypot(vx, vy);
+    if (len < 0.12) return null;
+    var dir = new THREE.Vector3(vx / len, vy / len, 0);
+    var base = new THREE.Vector3(x0, y0, 0.03);
+    var head = base.clone().addScaledVector(dir, len);
+    var hl = Math.min(0.34, 0.6 * len);
+    tube([base, head.clone().addScaledVector(dir, -hl)], color, 0.040, movGroup, false);
+    var tip = new THREE.Mesh(new THREE.ConeGeometry(0.115, hl, 16),
+      new THREE.MeshBasicMaterial({ color: color }));
+    tip.position.copy(head).addScaledVector(dir, -hl / 2);
+    tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    movGroup.add(tip);
+    return head;
+  }
+
+  function classify() {
+    var atExt = Math.abs(st.u) < 0.012;
+    var same = (st.sign * st.gs) > 0;   // grad g along grad f, not against it
+    if (atExt && st.sign > 0)
+      return { key: "A", color: "#ffe14d",
+               cond: "A: the level line is tangent and ∇g = " +
+                     (same ? "" : "−") + "∇f. Local minimum, f = 2." };
+    if (atExt && st.sign < 0)
+      return { key: "B", color: "#ffe14d",
+               cond: "B: the level line is tangent and ∇g = " +
+                     (same ? "" : "−") + "∇f. Local maximum, f = −2." };
+    return { key: "mid", color: "#ff9d93", cond: "" };
+  }
+
+  function update() {
+    clearMov();
+    var p = Pxy(), fP = p.x + p.y, info = classify();
+
+    // with the constraint: the level line of f through P on the xy-plane, and
+    // where it meets the branch a second time
+    var e = lineEnds(fP);
+    if (show.con) {
+      tube([new THREE.Vector3(e[0].x, e[0].y, 0.02), new THREE.Vector3(e[1].x, e[1].y, 0.02)],
+           RED_C, 0.028, movGroup);
+      if (info.key === "mid") {
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.024, 10, 28),
+          new THREE.MeshBasicMaterial({ color: RED_C }));
+        ring.position.set(p.y, p.x, 0.03);
+        movGroup.add(ring);
+      }
+    }
+
+    // with f on the constraint: the point of the blue curve over P, and the
+    // level line lifted to its height on the plane, where it is horizontal
+    // and meets the blue curve a second time
+    if (show.lift) {
+      tube([W(e[0].x, e[0].y, fP), W(e[1].x, e[1].y, fP)], 0xffb3aa, 0.020, movGroup);
+      if (info.key === "mid") ball(W(p.y, p.x, fP), 0.058, RED_C, movGroup);
+      ball(W(p.x, p.y, fP), 0.085, INK, movGroup);
+      dashed(new THREE.Vector3(p.x, p.y, 0), W(p.x, p.y, fP), INK, 0.8, movGroup);
+    }
+
+    // P itself, whenever anything that hangs on it is graphed
+    var showP = show.con || show.lift || show.gf || show.gg;
+    if (showP) ball(new THREE.Vector3(p.x, p.y, 0.03), 0.085, INK, movGroup);
+    labP.visible = showP && info.key === "mid";
+    labP.position.set(p.x - 0.36 * st.sign, p.y - 0.36 * st.sign, 0.34);
+
+    // the two gradients at P, each set a hair to one side
+    var nx = -Math.SQRT1_2, ny = Math.SQRT1_2;        // across grad f
+    var gx = st.gs * p.y, gy = st.gs * p.x, gl = Math.hypot(gx, gy);
+    var fside = (gx - gy) >= 0 ? 1 : -1;              // away from grad g
+    var ang = angleDeg(p);
+    var apart = (ang < 30) ? 0.66 : 0.36;             // further where they run together
+    if (!(show.gf && show.gg)) apart = 0.30;          // one alone needs no room
+    if (show.gf) arrowOnGround(p.x + SIDE * nx, p.y + SIDE * ny, 1, 1, RED_C);
+    labF.visible = show.gf;
+    labF.position.set(p.x + 1.26 + fside * apart * nx, p.y + 1.26 + fside * apart * ny, 0.30);
+    var gHead = show.gg ? arrowOnGround(p.x - SIDE * nx, p.y - SIDE * ny, gx, gy, GREEN_C) : null;
+    labG.visible = !!gHead && gl > 0.5;
+    if (gHead) {
+      var k = 1 + 0.42 / gl;
+      labG.position.set(p.x + gx * k - fside * apart * nx, p.y + gy * k - fside * apart * ny, 0.30);
+    }
+
+    paintReadouts(p, fP, ang, info);
+    render();
+  }
+
+  // ---------- readouts ----------
+  var elName = document.getElementById("caseName"),
+      elCond = document.getElementById("caseCond"),
+      elAng = document.getElementById("angVal"),
+      elKnob = document.getElementById("barKnob"),
+      elMeet = document.getElementById("meetVal"),
+      elP = document.getElementById("pVal"),
+      elG = document.getElementById("gLine"),
+      uSlider = document.getElementById("uSlider");
+
+  function paintReadouts(p, fP, ang, info) {
+    elName.innerHTML = "<i>f</i>(<i>P</i>) = " + fmt(fP);
+    elName.style.color = info.color;
+    elCond.textContent = info.cond;
+    // the angle is read only when both gradients are on the picture, and
+    // the count of meeting points only when the constraint is
+    var shown = (isNaN(ang) || !(show.gf && show.gg)) ? null : Math.round(ang);
+    elAng.innerHTML = shown === null ? "&ndash;" : shown + "&deg;";
+    elAng.style.color = (shown === 0 || shown === 180) ? "#ffe14d" : "#ece6e2";
+    var barW = elKnob.parentNode.clientWidth || 190;
+    elKnob.style.left = ((shown === null ? 90 : ang) / 180 * barW - 1.5) + "px";
+    elKnob.style.opacity = shown === null ? "0.25" : "1";
+    elMeet.textContent = !show.con ? "–"
+      : (info.key === "mid" ? "2 points" : "1 point: it is tangent");
+    elMeet.style.color = (show.con && info.key !== "mid") ? "#ffe14d" : "#ece6e2";
+    elP.textContent = fmt(p.x) + ", " + fmt(p.y);
+    elG.innerHTML = st.gs >= 0
+      ? "<i>g</i>(<i>x</i>,&#8202;<i>y</i>) = <i>xy</i> &minus; 1 = 0"
+      : "<i>g</i>(<i>x</i>,&#8202;<i>y</i>) = 1 &minus; <i>xy</i> = 0";
+    uSlider.value = String(Math.round(st.u / UM * 100));
+    document.getElementById("btnA").classList.toggle("active", info.key === "A");
+    document.getElementById("btnB").classList.toggle("active", info.key === "B");
+    document.getElementById("btnFlip").classList.toggle("active", st.gs < 0);
+  }
+
+  // ---------- the graphing buttons ----------
+  var TOGGLES = { plane: "tgPlane", con: "tgCon", lift: "tgLift", gf: "tgF", gg: "tgG" };
+  var elAll = document.getElementById("tgAll"), elH = document.getElementById("hLine");
+  function applyShow() {
+    planeGroup.visible = show.plane;
+    conGroup.visible = show.con;
+    liftGroup.visible = show.lift;
+    var any = false;
+    Object.keys(TOGGLES).forEach(function (k) {
+      document.getElementById(TOGGLES[k]).classList.toggle("active", show[k]);
+      any = any || show[k];
+    });
+    elH.style.display = show.lift ? "" : "none";
+    elAll.textContent = any ? "Clear" : "Show all";
+    update();
+    resize();                           // the card may have changed height
+  }
+  Object.keys(TOGGLES).forEach(function (k) {
+    document.getElementById(TOGGLES[k]).addEventListener("click", function () {
+      if (tour.running) stopTour(true);
+      show[k] = !show[k];
+      applyShow();
+    });
+  });
+  elAll.addEventListener("click", function () {
+    if (tour.running) stopTour(true);
+    var any = Object.keys(show).some(function (k) { return show[k]; });
+    Object.keys(show).forEach(function (k) { show[k] = !any; });
+    applyShow();
+  });
+
+  // ---------- render loop ----------
+  var spinning = false, rafId = null, lastT = 0;
+  function render() { renderer.render(scene, camera); }
+  function frame(now) {
+    rafId = requestAnimationFrame(frame);
+    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0;
+    lastT = now;
+    var dirty = false;
+    if (tour.running) {
+      // During the tour the camera only sways about the opening view.  A
+      // steady turn, as in the book's shorter tours, would by the end of this
+      // one be looking at the plane edge on.
+      tour.t += dt;
+      theta = THETA0 + 0.28 * Math.sin(tour.t * 2 * Math.PI / 24);
+      phiCam = PHI0;
+      placeCamera();
+      dirty = true;
+    } else if (spinning) {
+      theta += 0.22 * dt;
+      placeCamera();
+      dirty = true;
+    }
+    if (tween) { stepTween(dt); dirty = true; }
+    else if (dirty) render();
+    if (!spinning && !tour.running && !tween) {
+      cancelAnimationFrame(rafId); rafId = null; lastT = 0;
+    }
+  }
+  function ensureLoop() { if (rafId === null) { lastT = 0; rafId = requestAnimationFrame(frame); } }
+
+  // ---------- tweening, with manim's smoothstep rate function ----------
+  function smooth(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+  var tween = null;
+  function animateTo(u1, g1, seconds, done) {
+    tween = { u0: st.u, u1: u1, g0: st.gs, g1: g1, t: 0,
+              dur: Math.max(0.01, seconds), done: done };
+    ensureLoop();
+  }
+  function stepTween(dt) {
+    tween.t += dt;
+    var a = smooth(Math.min(1, tween.t / tween.dur));
+    st.u = tween.u0 + (tween.u1 - tween.u0) * a;
+    st.gs = tween.g0 + (tween.g1 - tween.g0) * a;
+    update();
+    if (tween.t >= tween.dur) {
+      st.u = tween.u1; st.gs = tween.g1;
+      var cb = tween.done;
+      tween = null;
+      update();
+      if (cb) cb();
+    }
+  }
+  function settledSign() { return st.gs >= 0 ? 1 : -1; }
+
+  // ---------- the guided tour ----------
+  var elCaption = document.getElementById("caption");
+  function say(text) {
+    elCaption.classList.remove("show");
+    window.setTimeout(function () {
+      elCaption.textContent = text;
+      elCaption.classList.add("show");
+    }, text ? 160 : 0);
+  }
+  // each beat: what to graph (if anything new), the branch and place to start
+  // from (if given), where to go, the sign of g, how long the move takes and
+  // how long to hold after it
+  var STORY = [
+    { say: "The graph of f is the plane z = x + y. It passes through the xy-plane along the line x + y = 0.",
+      show: { plane: true, con: false, lift: false, gf: false, gg: false },
+      sign: 1, from: -1.0, u: -1.0, g: 1, run: 0.4, hold: 3.0 },
+    { say: "The constraint g(x, y) = xy − 1 = 0 is the hyperbola on the xy-plane. P is a point of it, and the red line is the level curve of f through P.",
+      show: { con: true }, u: -1.0, g: 1, run: 0.4, hold: 3.6 },
+    { say: "Plug the constraint into f: over the hyperbola the plane carries the two blue curves, z = x + 1/x. The level line, lifted to its height, meets the blue curve at two points.",
+      show: { lift: true }, u: -0.5, g: 1, run: 1.8, hold: 3.8 },
+    { say: "A: at (1, 1) the two points merge at the lowest point of the blue curve. Below, the level line only touches the hyperbola: it is tangent to it.",
+      u: 0, g: 1, run: 2.0, hold: 3.4 },
+    { say: "Now the gradients. ∇f = ⟨1, 1⟩ is perpendicular to the level lines, and it is the same at every point.",
+      show: { gf: true }, u: 0, g: 1, run: 0.4, hold: 3.0 },
+    { say: "∇g is perpendicular to the hyperbola. At A it lies along ∇f: here ∇g = ∇f.",
+      show: { gg: true }, u: 0, g: 1, run: 0.4, hold: 3.0 },
+    { say: "Away from A the two gradients separate, and the level line cuts the hyperbola again.",
+      u: 0.9, g: 1, run: 2.0, hold: 1.6 },
+    { say: "The other branch lifts to a curve below the xy-plane, where f is negative.",
+      sign: -1, from: 0.95, u: 0.5, g: 1, run: 1.6, hold: 1.8 },
+    { say: "B: at (−1, −1) that curve reaches its highest point, f = −2. The level line is tangent again, and ∇g = −∇f.",
+      u: 0, g: 1, run: 1.8, hold: 3.2 },
+    { say: "Write the same curve as 1 − xy = 0: ∇g reverses and nothing else changes. Same way or opposite does not tell a minimum from a maximum.",
+      u: 0, g: -1, run: 1.6, hold: 3.6 },
+    { say: "Your turn: graph the pieces with the buttons, move P with the slider, and drag the figure to look from anywhere.",
+      u: 0, g: 1, run: 1.4, hold: 1.6 }
+  ];
+  var tour = { running: false, i: 0, timer: null, t: 0 };
+  var btnTour = document.getElementById("btnTour");
+  function tourStep() {
+    if (!tour.running) return;
+    if (tour.i >= STORY.length) { stopTour(); return; }
+    var beat = STORY[tour.i++];
+    if (beat.sign !== undefined) { st.sign = beat.sign; st.u = beat.from; }
+    if (beat.show) Object.keys(beat.show).forEach(function (k) { show[k] = beat.show[k]; });
+    if (beat.sign !== undefined || beat.show) applyShow();
+    say(beat.say);
+    animateTo(beat.u, beat.g, beat.run, function () {
+      if (!tour.running) return;
+      tour.timer = window.setTimeout(tourStep, beat.hold * 1000);
+    });
+  }
+  function startTour() {
+    st.gs = 1; update();
+    tour.running = true; tour.i = 0; tour.t = 0;
+    theta = THETA0; phiCam = PHI0; placeCamera();
+    btnTour.innerHTML = '&#10074;&#10074;<span class="long">&nbsp;Stop</span>';
+    btnTour.classList.add("running");
+    uSlider.disabled = true; uSlider.style.opacity = "0.45";
+    ensureLoop();
+    tourStep();
+  }
+  // Stopped with its own button, or at its end, the tour leaves the picture
+  // complete.  Interrupted by any other control (keep = true), it leaves the
+  // picture as far as it had been built, so that the control acts on that.
+  function stopTour(keep) {
+    tour.running = false;
+    if (tour.timer) { window.clearTimeout(tour.timer); tour.timer = null; }
+    tween = null;
+    st.gs = settledSign();
+    btnTour.innerHTML = '&#9654;<span class="long">&nbsp;Play</span>';
+    btnTour.classList.remove("running");
+    uSlider.disabled = false; uSlider.style.opacity = "1";
+    say("");
+    if (!keep) Object.keys(show).forEach(function (k) { show[k] = true; });
+    applyShow();
+  }
+  btnTour.addEventListener("click", function () { tour.running ? stopTour(false) : startTour(); });
+
+  // ---------- drag to orbit ----------
+  var dragging = false, lastX = 0, lastY = 0;
+  var el = renderer.domElement;
+  function startDrag(x, y) { dragging = true; lastX = x; lastY = y; }
+  function moveDrag(x, y) {
+    if (!dragging) return;
+    theta -= (x - lastX) * 0.008;
+    phiCam = Math.min(Math.PI - 0.05, Math.max(0.05, phiCam - (y - lastY) * 0.008));
+    lastX = x; lastY = y;
+    placeCamera();
+    render();
+  }
+  el.addEventListener("mousedown", function (e) { startDrag(e.clientX, e.clientY); });
+  window.addEventListener("mousemove", function (e) { moveDrag(e.clientX, e.clientY); });
+  window.addEventListener("mouseup", function () { dragging = false; });
+  el.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) { startDrag(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
+  }, { passive: false });
+  el.addEventListener("touchmove", function (e) {
+    if (e.touches.length === 1) { moveDrag(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
+  }, { passive: false });
+  window.addEventListener("touchend", function () { dragging = false; });
+
+  // ---------- controls ----------
+  uSlider.addEventListener("input", function () {
+    if (tour.running) stopTour(true);
+    tween = null; st.gs = settledSign();
+    st.u = parseFloat(uSlider.value) / 100 * UM;
+    update();
+  });
+  function snapTo(sign) {
+    if (tour.running) stopTour(true);
+    var g = settledSign();
+    if (st.sign !== sign) {             // come in along the other branch
+      st.sign = sign; st.u = sign > 0 ? -0.9 : 0.9; st.gs = g; update();
+    }
+    animateTo(0, g, 0.9);
+  }
+  document.getElementById("btnA").addEventListener("click", function () { snapTo(1); });
+  document.getElementById("btnB").addEventListener("click", function () { snapTo(-1); });
+  document.getElementById("btnFlip").addEventListener("click", function () {
+    if (tour.running) stopTour(true);
+    animateTo(st.u, settledSign() > 0 ? -1 : 1, 0.9);
+  });
+  var btnSpin = document.getElementById("btnSpin");
+  btnSpin.addEventListener("click", function () {
+    spinning = !spinning;
+    btnSpin.classList.toggle("active", spinning);
+    if (spinning) ensureLoop();
+  });
+
+  // ---------- what has to fit on screen ----------
+  // The fixed part of the construction only: the things that move with P stay
+  // inside it, and leaving them out keeps the camera from breathing as P moves.
+  function fitScene() {
+    var pts = [], box = new THREE.Box3();
+    scene.updateMatrixWorld(true);
+    scene.traverse(function (o) {
+      if (o === movGroup || o.parent === movGroup) return;
+      if (o === labF || o === labG || o === labP) return;
+      if (o.isSprite) {
+        var k = 0.5 * o.scale.x;
+        [[k, k], [-k, -k]].forEach(function (dd) {
+          pts.push(new THREE.Vector3(o.position.x + dd[0], o.position.y + dd[0],
+                                     o.position.z + dd[1]));
+        });
+        return;
+      }
+      var at = o.geometry && o.geometry.getAttribute && o.geometry.getAttribute("position");
+      if (!at) return;
+      var step = Math.max(1, Math.floor(at.count / 400));
+      for (var i = 0; i < at.count; i += step) {
+        pts.push(new THREE.Vector3(at.getX(i), at.getY(i), at.getZ(i)).applyMatrix4(o.matrixWorld));
+      }
+    });
+    if (!pts.length) return;
+    pts.forEach(function (p) { box.expandByPoint(p); });
+    box.getCenter(CENTER);
+    CLOUD = pts.map(function (p) { return p.clone().sub(CENTER); });
+  }
+
+  // ---------- sizing ----------
+  function resize() {
+    var w = document.getElementById("app").clientWidth;
+    // the stage is the flex column's leftover space, so it is measured,
+    // not computed: no rounding is left over to make a scrollbar
+    var h = Math.max(120, stage.clientHeight);
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    // the card and the meter lie over the top and the bottom of the stage:
+    // the construction is fitted to the band between them, as far as they
+    // reach across it
+    // (half of each only: the construction is a hexagon seen askew, and
+    // its upper left and lower left corners are empty anyway)
+    var card = document.getElementById("eqcard"), meter = document.getElementById("meter");
+    var reach = function (e) { return Math.min(1, e.offsetWidth / (0.45 * w)); };
+    var topPad = 0.5 * (card.offsetHeight + 16) * reach(card);
+    var botPad = 0.5 * (meter.offsetHeight + 16) * reach(meter);
+    band = Math.max(0.40, (h - topPad - botPad) / h);
+    aspect = camera.aspect;
+    // lettering in the scene is set for a stage about 640 pixels across, and
+    // is enlarged, within reason, on a smaller one, where it would vanish
+    var LS = Math.max(1, Math.min(1.35, 640 / Math.min(w, h)));
+    LABELS.forEach(function (rec) { rec.sprite.scale.set(rec.size * LS, rec.size * LS, 1); });
+    placeCamera();
+    render();
+  }
+
+  fitScene();
+  window.addEventListener("resize", resize);
+  applyShow();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { LABELS.forEach(paintLabel); render(); });
+  }
+})();
+</script>
+<!-- m13-fullscreen-button -->
+<script>
+(function () {
+  "use strict";
+  var btn = document.createElement("button");
+  btn.id = "m13FsBtn";
+  btn.type = "button";
+  btn.title = "Full screen";
+  btn.setAttribute("aria-label", "Toggle full screen");
+  btn.innerHTML = "\u26f6";
+  btn.style.cssText = [
+    "position:fixed", "right:10px", "bottom:10px", "z-index:2147483647",
+    "width:34px", "height:34px", "border-radius:50%",
+    "border:1px solid rgba(127,127,127,.55)",
+    "background:rgba(20,22,30,.62)", "color:#ece6e2",
+    "font-size:17px", "line-height:1", "cursor:pointer", "padding:0",
+    "opacity:.55", "transition:opacity .15s"
+  ].join(";");
+  btn.addEventListener("mouseenter", function () { btn.style.opacity = "1"; });
+  btn.addEventListener("mouseleave", function () { btn.style.opacity = ".55"; });
+  btn.addEventListener("click", function () {
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: "m13-fullscreen-toggle" }, "*");
+        return;
+      } catch (e) { /* fall through to the standalone path */ }
+    }
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen();
+    }
+  });
+  function add() { document.body.appendChild(btn); }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", add);
+  } else {
+    add();
+  }
+})();
+</script>
+</body>
+</html>

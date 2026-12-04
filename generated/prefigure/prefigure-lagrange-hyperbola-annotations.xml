@@ -1,0 +1,147 @@
+<diagram>
+  <annotations>
+    <annotation id="prefigure-lagrange-hyperbola-figure" speech2="The x y plane with the two green branches of the hyperbola x y equals 1, one in the first quadrant and one in the third, and seven parallel lines of slope negative 1 that are level curves of f equals x plus y, for the values negative 3 through 3. The red lines f equals 2 and f equals negative 2 are tangent to the hyperbola at the points 1 comma 1 and negative 1 comma negative 1. At each of those two points a red arrow shows the gradient of f and a green arrow shows the gradient of g. At 1 comma 1 the two arrows point the same way; at negative 1 comma negative 1 they point in opposite directions. In both cases they are collinear.">
+      <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      <position>1</position>
+      <children>
+        <active>prefigure-lagrange-hyperbola-ph-branch-q1</active>
+        <active>prefigure-lagrange-hyperbola-ph-branch-q3</active>
+        <active>prefigure-lagrange-hyperbola-ph-l2</active>
+        <active>prefigure-lagrange-hyperbola-ph-lm2</active>
+        <active>prefigure-lagrange-hyperbola-ph-l3</active>
+        <active>prefigure-lagrange-hyperbola-ph-lm3</active>
+        <active>prefigure-lagrange-hyperbola-ph-l1</active>
+        <active>prefigure-lagrange-hyperbola-ph-l0</active>
+        <active>prefigure-lagrange-hyperbola-ph-lm1</active>
+        <active>prefigure-lagrange-hyperbola-ph-min</active>
+        <active>prefigure-lagrange-hyperbola-ph-gradf-min</active>
+        <active>prefigure-lagrange-hyperbola-ph-gradg-min</active>
+        <active>prefigure-lagrange-hyperbola-ph-max</active>
+        <active>prefigure-lagrange-hyperbola-ph-gradf-max</active>
+        <active>prefigure-lagrange-hyperbola-ph-gradg-max</active>
+      </children>
+      <components>
+        <active>prefigure-lagrange-hyperbola-ph-branch-q1</active>
+        <active>prefigure-lagrange-hyperbola-ph-branch-q3</active>
+        <active>prefigure-lagrange-hyperbola-ph-l2</active>
+        <active>prefigure-lagrange-hyperbola-ph-lm2</active>
+        <active>prefigure-lagrange-hyperbola-ph-l3</active>
+        <active>prefigure-lagrange-hyperbola-ph-lm3</active>
+        <active>prefigure-lagrange-hyperbola-ph-l1</active>
+        <active>prefigure-lagrange-hyperbola-ph-l0</active>
+        <active>prefigure-lagrange-hyperbola-ph-lm1</active>
+        <active>prefigure-lagrange-hyperbola-ph-min</active>
+        <active>prefigure-lagrange-hyperbola-ph-gradf-min</active>
+        <active>prefigure-lagrange-hyperbola-ph-gradg-min</active>
+        <active>prefigure-lagrange-hyperbola-ph-max</active>
+        <active>prefigure-lagrange-hyperbola-ph-gradf-max</active>
+        <active>prefigure-lagrange-hyperbola-ph-gradg-max</active>
+      </components>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-branch-q1" speech2="The branch of the constraint curve x y equals 1 in the first quadrant, drawn in green. On it f has a local minimum at the point 1 comma 1.">
+      <active>prefigure-lagrange-hyperbola-ph-branch-q1</active>
+      <position>1</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-branch-q3" speech2="The branch of the constraint curve x y equals 1 in the third quadrant, drawn in green. On it f has a local maximum at the point negative 1 comma negative 1.">
+      <active>prefigure-lagrange-hyperbola-ph-branch-q3</active>
+      <position>2</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-l2" speech2="The level curve f equals 2, the line x plus y equals 2, drawn in red. It touches the first quadrant branch at the single point 1 comma 1, where it is tangent to the hyperbola.">
+      <active>prefigure-lagrange-hyperbola-ph-l2</active>
+      <position>3</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-lm2" speech2="The level curve f equals negative 2, the line x plus y equals negative 2, drawn in red. It touches the third quadrant branch at the single point negative 1 comma negative 1, where it is tangent to the hyperbola.">
+      <active>prefigure-lagrange-hyperbola-ph-lm2</active>
+      <position>4</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-l3" speech2="The level curve f equals 3, drawn in gray. It crosses the first quadrant branch at two points, so the value 3 is attained there but is not an extreme value.">
+      <active>prefigure-lagrange-hyperbola-ph-l3</active>
+      <position>5</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-lm3" speech2="The level curve f equals negative 3, drawn in gray. It crosses the third quadrant branch at two points, so the value negative 3 is attained there but is not an extreme value.">
+      <active>prefigure-lagrange-hyperbola-ph-lm3</active>
+      <position>6</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-l1" speech2="The level curve f equals 1, drawn in gray. It does not meet the hyperbola, so the value 1 is not attained subject to the constraint.">
+      <active>prefigure-lagrange-hyperbola-ph-l1</active>
+      <position>7</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-l0" speech2="The level curve f equals 0, drawn in gray, through the origin. It does not meet the hyperbola.">
+      <active>prefigure-lagrange-hyperbola-ph-l0</active>
+      <position>8</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-lm1" speech2="The level curve f equals negative 1, drawn in gray. It does not meet the hyperbola.">
+      <active>prefigure-lagrange-hyperbola-ph-lm1</active>
+      <position>9</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-min" speech2="The point 1 comma 1, the constrained local minimum, where f equals 2.">
+      <active>prefigure-lagrange-hyperbola-ph-min</active>
+      <position>10</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-gradf-min" speech2="The gradient of f at the point 1 comma 1, drawn in red: it equals i plus j, perpendicular to the level lines.">
+      <active>prefigure-lagrange-hyperbola-ph-gradf-min</active>
+      <position>11</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-gradg-min" speech2="The gradient of g at the point 1 comma 1, drawn in green: it equals i plus j, the same vector as the gradient of f, so lambda equals 1. The two arrows are drawn slightly apart so both are visible.">
+      <active>prefigure-lagrange-hyperbola-ph-gradg-min</active>
+      <position>12</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-max" speech2="The point negative 1 comma negative 1, the constrained local maximum, where f equals negative 2.">
+      <active>prefigure-lagrange-hyperbola-ph-max</active>
+      <position>13</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-gradf-max" speech2="The gradient of f at the point negative 1 comma negative 1, drawn in red: it equals i plus j, the same vector as at every other point, and it ends at the origin.">
+      <active>prefigure-lagrange-hyperbola-ph-gradf-max</active>
+      <position>14</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+    <annotation id="prefigure-lagrange-hyperbola-ph-gradg-max" speech2="The gradient of g at the point negative 1 comma negative 1, drawn in green: it equals negative i minus j. It lies along the same line as the gradient of f but points the opposite way, so lambda equals negative 1.">
+      <active>prefigure-lagrange-hyperbola-ph-gradg-max</active>
+      <position>15</position>
+      <parents>
+        <grouped>prefigure-lagrange-hyperbola-figure</grouped>
+      </parents>
+    </annotation>
+  </annotations>
+</diagram>
