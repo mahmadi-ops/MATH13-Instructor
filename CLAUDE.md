@@ -24,6 +24,32 @@ Its companion repos:
 If a companion repo is not available in the session, add it (`add_repo`)
 or, failing that, give the instructor the exact change to paste.
 
+## PDFs
+
+At the instructor's request (Dec 2026) this book can be downloaded as a
+PDF, whole or one section at a time, as in the Winter 2027 completed notes
+(`mahmadi-ops/M13-W27`), which this mirrors. `.github/workflows/pretext-deploy.yml`
+runs `scripts/build-site.sh`, which builds the web book as before, then the
+existing `print` target of `project.ptx` (left untouched), copies the PDF to
+`output/web/math13-course-notes.pdf`, and runs
+`scripts/split_section_pdfs.py`, which cuts it into
+`output/web/section-pdfs/<section id>.pdf` and writes
+`section-pdfs/sections.json`, mapping every page of a section to its file.
+
+- Sections do **not** start on a new page (the instructor's choice for the
+  completed notes, unlike the skeletal books), so on a page two sections
+  share, each section's file blanks out the other's part. The first
+  section of a chapter keeps the chapter heading and introduction.
+- The Exercises chapter gets no section files: its worksheets are not
+  sections, and its one section, the Final Exam Review
+  (`sec-exercises-*`), is a slide deck online.
+- `assets/custom.js` adds a **Book PDF** button to the navbar and, on a
+  section's pages (its subsections included), a **Section PDF** button
+  before it, each only when its file exists.
+- The PDF never blocks posting: if the print build fails, or LaTeX reports
+  an error, the web book deploys without PDFs and the log says why; the
+  split skips, with a warning, anything it cannot line up.
+
 ## The Posting Desk (click-to-post panel)
 
 The instructor has a private control-panel artifact, the **Posting Desk**:

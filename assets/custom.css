@@ -309,3 +309,131 @@ body.a4 #m13-tutor-fab, body.a4 #m13-tutor-panel {
 mjx-container[jax="CHTML"]:not([display="true"]) {
   line-height: 0;
 }
+
+/* --- "PDF" button in the navigation bar ------------------------------
+ *
+ * custom.js inserts an <a class="pdf-button button"> into the navbar, just
+ * before the Prev/Up/Next group. Its neighbours are all flat grey segments,
+ * so the PDF button is filled with the book's own accent instead, as in the
+ * Winter skeletal notes, which this block is copied from (Dec 2026).
+ *
+ * Colours come from the theme's variables rather than literals, so the button
+ * follows whatever theme the reader has chosen. --primary-color is the book's
+ * blue (#195684 light, #698aa8 dark) and --primary-color-white-97 is that
+ * same hue mixed to near-white, so the pair stays legible either way.
+ */
+.ptx-navbar .pdf-button {
+  background-color: var(--primary-color);
+  color: var(--primary-color-white-97);
+  border-color: var(--primary-color);
+  border-radius: 6px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  /* Inset from the segmented bar so it reads as its own pill. */
+  margin: 0 8px;
+  padding: 0 14px;
+  min-height: 26px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.ptx-navbar .pdf-button:hover:not(.disabled) {
+  background-color: var(--primary-color-black-20);
+  border-color: var(--primary-color-black-20);
+  color: var(--primary-color-white-97);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 38%);
+  transform: translateY(-1px);
+}
+
+.ptx-navbar .pdf-button:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+}
+
+/* Keyboard users get a visible ring that is not the accent colour itself. */
+.ptx-navbar .pdf-button:focus-visible {
+  outline: 3px solid var(--primary-color-white-97);
+  outline-offset: -6px;
+}
+
+/* Motion is decoration here; drop it when the reader has asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .ptx-navbar .pdf-button {
+    transition: background-color 120ms ease, box-shadow 120ms ease,
+      transform 120ms ease;
+  }
+}
+
+/* Windows high-contrast mode drops background colours; keep a real border so
+ * the button does not dissolve into the bar. */
+@media (forced-colors: active) {
+  .ptx-navbar .pdf-button {
+    border: 2px solid ButtonText;
+  }
+}
+
+/* The theme sizes .icon for the Material Symbols font; our icon is an inline
+ * SVG, so size it directly and let it take the button's text colour. */
+.ptx-navbar .pdf-button .icon {
+  display: flex;
+  align-items: center;
+  font-size: 0;
+}
+
+.ptx-navbar .pdf-button .icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Below 800px the theme drops the text label from every other navbar button
+ * and the bar becomes a fixed strip at the foot of the screen. Follow suit,
+ * but keep the fill: icon-only, it is still the one coloured control there. */
+@media screen and (max-width: 800px) {
+  .ptx-navbar .pdf-button .name {
+    display: none;
+  }
+
+  .ptx-navbar .pdf-button {
+    margin: 0 4px;
+    padding: 0 10px;
+    box-shadow: none;
+  }
+}
+
+/* The button is a navigation control, not part of the book, so it should not
+ * appear on the printed page or in the worksheet print preview. */
+@media print {
+  .ptx-navbar .pdf-button {
+    display: none !important;
+  }
+}
+
+/* --- "Section PDF" button ---------------------------------------------
+ *
+ * On a section's pages custom.js puts a second button, for that section's
+ * own PDF, just before the book one. It is the outlined twin of the filled
+ * book button: same shape and accent, so the pair reads as one group, but
+ * light, so the two are not confused. Below 800px, where the theme shows
+ * icons only, it keeps a short label, the section number (.short).
+ */
+.ptx-navbar .section-pdf-button {
+  background-color: var(--primary-color-white-97);
+  color: var(--primary-color);
+  border: 1px solid var(--primary-color);
+  margin-right: 0;
+}
+
+.ptx-navbar .section-pdf-button .short {
+  display: none;
+}
+
+@media screen and (max-width: 800px) {
+  .ptx-navbar .section-pdf-button {
+    margin-right: 0;
+  }
+
+  .ptx-navbar .section-pdf-button .short {
+    display: inline;
+    margin-left: 4px;
+    font-size: 0.85em;
+  }
+}

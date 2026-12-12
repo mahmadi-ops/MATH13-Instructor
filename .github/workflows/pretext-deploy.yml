@@ -23,7 +23,7 @@ on:
   push:
       branches: ["main"]
       # Claude Code's settings do not affect the built book, so a push that
-      # touches nothing else should not spend ~4 minutes rebuilding and
+      # touches nothing else should not spend several minutes rebuilding and
       # republishing the site.  A push that changes these files alongside
       # anything else still builds, as paths-ignore only skips a push whose
       # every changed file matches.  Use `workflow_dispatch` to force a build.
@@ -94,8 +94,14 @@ jobs:
       - name: install local ptx files
         run: pretext --version
 
-      - name: build deploy targets
-        run: pretext build --deploys
+      # The web book, then the book PDF and one PDF per section for the
+      # navbar's PDF buttons (Dec 2026).  A PDF that fails to build is
+      # skipped with a warning; the web book deploys regardless.
+      - name: build site (web + PDFs)
+        run: scripts/build-site.sh
+        env:
+          extra_mem_top: "50000000"
+          extra_mem_bot: "20000000"
 
       - name: run deploy
         run: pretext deploy --no-push
