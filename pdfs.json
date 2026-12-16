@@ -1,0 +1,717 @@
+{
+ "book": {
+  "pages": 461,
+  "pdf": "math13-course-notes.pdf",
+  "title": "MATH 13 Course Notes"
+ },
+ "sections": {
+  "chapter-binomial-series.html": {
+   "number": "2.4",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-binomial-series.pdf",
+   "title": "The Binomial Series and Applications of Taylor Series"
+  },
+  "chapter-chain-rule.html": {
+   "number": "4.4",
+   "pages": 24,
+   "pdf": "section-pdfs/chapter-chain-rule.pdf",
+   "title": "The Chain Rule"
+  },
+  "chapter-functions-several-variables.html": {
+   "number": "4.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-functions-several-variables.pdf",
+   "title": "Functions of Several Variables"
+  },
+  "chapter-infinite-series.html": {
+   "number": "2.1",
+   "pages": 7,
+   "pdf": "section-pdfs/chapter-infinite-series.pdf",
+   "title": "Infinite Series"
+  },
+  "chapter-limits-continuity.html": {
+   "number": "4.2",
+   "pages": 10,
+   "pdf": "section-pdfs/chapter-limits-continuity.pdf",
+   "title": "Limits and Continuity in Higher Dimensions"
+  },
+  "chapter-lines-planes.html": {
+   "number": "3.6",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-lines-planes.pdf",
+   "title": "Lines and Planes in Space"
+  },
+  "chapter-partial-derivatives.html": {
+   "number": "4.3",
+   "pages": 16,
+   "pdf": "section-pdfs/chapter-partial-derivatives.pdf",
+   "title": "Partial Derivatives"
+  },
+  "chapter-taylor-maclaurin.html": {
+   "number": "2.2",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-taylor-maclaurin.pdf",
+   "title": "Taylor and Maclaurin Series"
+  },
+  "chapter-three-dimensional-coordinates.html": {
+   "number": "3.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-three-dimensional-coordinates.pdf",
+   "title": "Three-Dimensional Coordinate Systems"
+  },
+  "chapter-vectors.html": {
+   "number": "3.2",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-vectors.pdf",
+   "title": "Vectors"
+  },
+  "sec-3d-coordinate-system.html": {
+   "number": "3.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-three-dimensional-coordinates.pdf",
+   "title": "Three-Dimensional Coordinate Systems"
+  },
+  "sec-3d-describing-regions.html": {
+   "number": "3.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-three-dimensional-coordinates.pdf",
+   "title": "Three-Dimensional Coordinate Systems"
+  },
+  "sec-3d-distance.html": {
+   "number": "3.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-three-dimensional-coordinates.pdf",
+   "title": "Three-Dimensional Coordinate Systems"
+  },
+  "sec-3d-planes-octants.html": {
+   "number": "3.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-three-dimensional-coordinates.pdf",
+   "title": "Three-Dimensional Coordinate Systems"
+  },
+  "sec-3d-spheres.html": {
+   "number": "3.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-three-dimensional-coordinates.pdf",
+   "title": "Three-Dimensional Coordinate Systems"
+  },
+  "sec-absolute-extrema.html": {
+   "number": "4.7",
+   "pages": 15,
+   "pdf": "section-pdfs/section-extreme-values.pdf",
+   "title": "Extreme Values and Saddle Points"
+  },
+  "sec-binomial-applications.html": {
+   "number": "2.4",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-binomial-series.pdf",
+   "title": "The Binomial Series and Applications of Taylor Series"
+  },
+  "sec-binomial-series.html": {
+   "number": "2.4",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-binomial-series.pdf",
+   "title": "The Binomial Series and Applications of Taylor Series"
+  },
+  "sec-circular-motion.html": {
+   "number": "3.4",
+   "pages": 16,
+   "pdf": "section-pdfs/section-cross-product.pdf",
+   "title": "The Cross Product"
+  },
+  "sec-cr-applications.html": {
+   "number": "4.4",
+   "pages": 24,
+   "pdf": "section-pdfs/chapter-chain-rule.pdf",
+   "title": "The Chain Rule"
+  },
+  "sec-cr-doppler-boat.html": {
+   "number": "4.4",
+   "pages": 24,
+   "pdf": "section-pdfs/chapter-chain-rule.pdf",
+   "title": "The Chain Rule"
+  },
+  "sec-cr-one-independent.html": {
+   "number": "4.4",
+   "pages": 24,
+   "pdf": "section-pdfs/chapter-chain-rule.pdf",
+   "title": "The Chain Rule"
+  },
+  "sec-cr-two-independent.html": {
+   "number": "4.4",
+   "pages": 24,
+   "pdf": "section-pdfs/chapter-chain-rule.pdf",
+   "title": "The Chain Rule"
+  },
+  "sec-cross-components.html": {
+   "number": "3.4",
+   "pages": 16,
+   "pdf": "section-pdfs/section-cross-product.pdf",
+   "title": "The Cross Product"
+  },
+  "sec-cross-definition.html": {
+   "number": "3.4",
+   "pages": 16,
+   "pdf": "section-pdfs/section-cross-product.pdf",
+   "title": "The Cross Product"
+  },
+  "sec-data-science.html": {
+   "number": "3.3",
+   "pages": 14,
+   "pdf": "section-pdfs/section-dot-product.pdf",
+   "title": "The Dot Product"
+  },
+  "sec-dirderiv-definition.html": {
+   "number": "4.5",
+   "pages": 19,
+   "pdf": "section-pdfs/section-directional-derivatives.pdf",
+   "title": "Directional Derivatives and Gradient Vectors"
+  },
+  "sec-dirderiv-properties.html": {
+   "number": "4.5",
+   "pages": 19,
+   "pdf": "section-pdfs/section-directional-derivatives.pdf",
+   "title": "Directional Derivatives and Gradient Vectors"
+  },
+  "sec-dirderiv-video-summary.html": {
+   "number": "4.5",
+   "pages": 19,
+   "pdf": "section-pdfs/section-directional-derivatives.pdf",
+   "title": "Directional Derivatives and Gradient Vectors"
+  },
+  "sec-dot-product.html": {
+   "number": "3.3",
+   "pages": 14,
+   "pdf": "section-pdfs/section-dot-product.pdf",
+   "title": "The Dot Product"
+  },
+  "sec-equilibrium-stability.html": {
+   "number": "4.7",
+   "pages": 15,
+   "pdf": "section-pdfs/section-extreme-values.pdf",
+   "title": "Extreme Values and Saddle Points"
+  },
+  "sec-fsv-functions-two-variables.html": {
+   "number": "4.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-functions-several-variables.pdf",
+   "title": "Functions of Several Variables"
+  },
+  "sec-fsv-level-curves.html": {
+   "number": "4.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-functions-several-variables.pdf",
+   "title": "Functions of Several Variables"
+  },
+  "sec-fsv-level-surfaces.html": {
+   "number": "4.1",
+   "pages": 9,
+   "pdf": "section-pdfs/chapter-functions-several-variables.pdf",
+   "title": "Functions of Several Variables"
+  },
+  "sec-gradient-summary.html": {
+   "number": "4.5",
+   "pages": 19,
+   "pdf": "section-pdfs/section-directional-derivatives.pdf",
+   "title": "Directional Derivatives and Gradient Vectors"
+  },
+  "sec-gradient-vector.html": {
+   "number": "4.5",
+   "pages": 19,
+   "pdf": "section-pdfs/section-directional-derivatives.pdf",
+   "title": "Directional Derivatives and Gradient Vectors"
+  },
+  "sec-hyp-definitions.html": {
+   "number": "1.1",
+   "pages": 1,
+   "pdf": "section-pdfs/sec-hyp-definitions.pdf",
+   "title": "Definitions and Derivatives"
+  },
+  "sec-hyp-graphs.html": {
+   "number": "1.2",
+   "pages": 2,
+   "pdf": "section-pdfs/sec-hyp-graphs.pdf",
+   "title": "Graph, Domain, and Range of cosh x and sinh x"
+  },
+  "sec-hyp-identities.html": {
+   "number": "1.3",
+   "pages": 3,
+   "pdf": "section-pdfs/sec-hyp-identities.pdf",
+   "title": "Identities and Other Hyperbolic Functions"
+  },
+  "sec-hyp-identity-list.html": {
+   "number": "1.4",
+   "pages": 2,
+   "pdf": "section-pdfs/sec-hyp-identity-list.pdf",
+   "title": "Hyperbolic Identities"
+  },
+  "sec-hyp-more-examples.html": {
+   "number": "1.6",
+   "pages": 3,
+   "pdf": "section-pdfs/sec-hyp-more-examples.pdf",
+   "title": "Further Examples"
+  },
+  "sec-hyp-real-life.html": {
+   "number": "1.5",
+   "pages": 4,
+   "pdf": "section-pdfs/sec-hyp-real-life.pdf",
+   "title": "Hyperbolic Functions in Real Life"
+  },
+  "sec-intersection-collision.html": {
+   "number": "3.5",
+   "pages": 13,
+   "pdf": "section-pdfs/section-parametrization.pdf",
+   "title": "Parametrization of Plane Curves"
+  },
+  "sec-lagrange-examples.html": {
+   "number": "4.8",
+   "pages": 25,
+   "pdf": "section-pdfs/section-lagrange-multipliers.pdf",
+   "title": "Lagrange Multipliers"
+  },
+  "sec-lagrange-functions-n-variables.html": {
+   "number": "4.8",
+   "pages": 25,
+   "pdf": "section-pdfs/section-lagrange-multipliers.pdf",
+   "title": "Lagrange Multipliers"
+  },
+  "sec-lagrange-method.html": {
+   "number": "4.8",
+   "pages": 25,
+   "pdf": "section-pdfs/section-lagrange-multipliers.pdf",
+   "title": "Lagrange Multipliers"
+  },
+  "sec-lagrange-three-variables.html": {
+   "number": "4.8",
+   "pages": 25,
+   "pdf": "section-pdfs/section-lagrange-multipliers.pdf",
+   "title": "Lagrange Multipliers"
+  },
+  "sec-lim-continuity.html": {
+   "number": "4.2",
+   "pages": 10,
+   "pdf": "section-pdfs/chapter-limits-continuity.pdf",
+   "title": "Limits and Continuity in Higher Dimensions"
+  },
+  "sec-lim-two-variable.html": {
+   "number": "4.2",
+   "pages": 10,
+   "pdf": "section-pdfs/chapter-limits-continuity.pdf",
+   "title": "Limits and Continuity in Higher Dimensions"
+  },
+  "sec-lines-distance.html": {
+   "number": "3.6",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-lines-planes.pdf",
+   "title": "Lines and Planes in Space"
+  },
+  "sec-lines-parametric.html": {
+   "number": "3.6",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-lines-planes.pdf",
+   "title": "Lines and Planes in Space"
+  },
+  "sec-lines-vector-eq.html": {
+   "number": "3.6",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-lines-planes.pdf",
+   "title": "Lines and Planes in Space"
+  },
+  "sec-local-extrema.html": {
+   "number": "4.7",
+   "pages": 15,
+   "pdf": "section-pdfs/section-extreme-values.pdf",
+   "title": "Extreme Values and Saddle Points"
+  },
+  "sec-parametric-equations.html": {
+   "number": "3.5",
+   "pages": 13,
+   "pdf": "section-pdfs/section-parametrization.pdf",
+   "title": "Parametrization of Plane Curves"
+  },
+  "sec-parametrizing-examples.html": {
+   "number": "3.5",
+   "pages": 13,
+   "pdf": "section-pdfs/section-parametrization.pdf",
+   "title": "Parametrization of Plane Curves"
+  },
+  "sec-pd-definition.html": {
+   "number": "4.3",
+   "pages": 16,
+   "pdf": "section-pdfs/chapter-partial-derivatives.pdf",
+   "title": "Partial Derivatives"
+  },
+  "sec-pd-examples.html": {
+   "number": "4.3",
+   "pages": 16,
+   "pdf": "section-pdfs/chapter-partial-derivatives.pdf",
+   "title": "Partial Derivatives"
+  },
+  "sec-pd-second-derivatives.html": {
+   "number": "4.3",
+   "pages": 16,
+   "pdf": "section-pdfs/chapter-partial-derivatives.pdf",
+   "title": "Partial Derivatives"
+  },
+  "sec-pd-wave-boat.html": {
+   "number": "4.3",
+   "pages": 16,
+   "pdf": "section-pdfs/chapter-partial-derivatives.pdf",
+   "title": "Partial Derivatives"
+  },
+  "sec-planes-distance.html": {
+   "number": "3.6",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-lines-planes.pdf",
+   "title": "Lines and Planes in Space"
+  },
+  "sec-planes-equation.html": {
+   "number": "3.6",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-lines-planes.pdf",
+   "title": "Lines and Planes in Space"
+  },
+  "sec-planes-intersection.html": {
+   "number": "3.6",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-lines-planes.pdf",
+   "title": "Lines and Planes in Space"
+  },
+  "sec-projectile-motion.html": {
+   "number": "3.5",
+   "pages": 13,
+   "pdf": "section-pdfs/section-parametrization.pdf",
+   "title": "Parametrization of Plane Curves"
+  },
+  "sec-projection.html": {
+   "number": "3.3",
+   "pages": 14,
+   "pdf": "section-pdfs/section-dot-product.pdf",
+   "title": "The Dot Product"
+  },
+  "sec-saddle-example.html": {
+   "number": "4.7",
+   "pages": 15,
+   "pdf": "section-pdfs/section-extreme-values.pdf",
+   "title": "Extreme Values and Saddle Points"
+  },
+  "sec-second-derivative-test.html": {
+   "number": "4.7",
+   "pages": 15,
+   "pdf": "section-pdfs/section-extreme-values.pdf",
+   "title": "Extreme Values and Saddle Points"
+  },
+  "sec-series-combining.html": {
+   "number": "2.1",
+   "pages": 7,
+   "pdf": "section-pdfs/chapter-infinite-series.pdf",
+   "title": "Infinite Series"
+  },
+  "sec-series-definitions.html": {
+   "number": "2.1",
+   "pages": 7,
+   "pdf": "section-pdfs/chapter-infinite-series.pdf",
+   "title": "Infinite Series"
+  },
+  "sec-series-geometric.html": {
+   "number": "2.1",
+   "pages": 7,
+   "pdf": "section-pdfs/chapter-infinite-series.pdf",
+   "title": "Infinite Series"
+  },
+  "sec-series-nth-term.html": {
+   "number": "2.1",
+   "pages": 7,
+   "pdf": "section-pdfs/chapter-infinite-series.pdf",
+   "title": "Infinite Series"
+  },
+  "sec-series-partial-sums.html": {
+   "number": "2.1",
+   "pages": 7,
+   "pdf": "section-pdfs/chapter-infinite-series.pdf",
+   "title": "Infinite Series"
+  },
+  "sec-taylor-definitions.html": {
+   "number": "2.2",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-taylor-maclaurin.pdf",
+   "title": "Taylor and Maclaurin Series"
+  },
+  "sec-taylor-example.html": {
+   "number": "2.2",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-taylor-maclaurin.pdf",
+   "title": "Taylor and Maclaurin Series"
+  },
+  "sec-torque.html": {
+   "number": "3.4",
+   "pages": 16,
+   "pdf": "section-pdfs/section-cross-product.pdf",
+   "title": "The Cross Product"
+  },
+  "sec-tp-change.html": {
+   "number": "4.6",
+   "pages": 20,
+   "pdf": "section-pdfs/section-tangent-planes-differentials.pdf",
+   "title": "Tangent Planes and Differentials"
+  },
+  "sec-tp-equation.html": {
+   "number": "4.6",
+   "pages": 20,
+   "pdf": "section-pdfs/section-tangent-planes-differentials.pdf",
+   "title": "Tangent Planes and Differentials"
+  },
+  "sec-tp-example-paraboloid.html": {
+   "number": "4.6",
+   "pages": 20,
+   "pdf": "section-pdfs/section-tangent-planes-differentials.pdf",
+   "title": "Tangent Planes and Differentials"
+  },
+  "sec-tp-linearization.html": {
+   "number": "4.6",
+   "pages": 20,
+   "pdf": "section-pdfs/section-tangent-planes-differentials.pdf",
+   "title": "Tangent Planes and Differentials"
+  },
+  "sec-tp-video-summary.html": {
+   "number": "4.6",
+   "pages": 20,
+   "pdf": "section-pdfs/section-tangent-planes-differentials.pdf",
+   "title": "Tangent Planes and Differentials"
+  },
+  "sec-true-false.html": {
+   "number": "3.4",
+   "pages": 16,
+   "pdf": "section-pdfs/section-cross-product.pdf",
+   "title": "The Cross Product"
+  },
+  "sec-vec-algebra.html": {
+   "number": "3.2",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-vectors.pdf",
+   "title": "Vectors"
+  },
+  "sec-vec-definitions.html": {
+   "number": "3.2",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-vectors.pdf",
+   "title": "Vectors"
+  },
+  "sec-vec-unit.html": {
+   "number": "3.2",
+   "pages": 8,
+   "pdf": "section-pdfs/chapter-vectors.pdf",
+   "title": "Vectors"
+  },
+  "sec-why-second-derivative-test.html": {
+   "number": "4.7",
+   "pages": 15,
+   "pdf": "section-pdfs/section-extreme-values.pdf",
+   "title": "Extreme Values and Saddle Points"
+  },
+  "sec-work.html": {
+   "number": "3.3",
+   "pages": 14,
+   "pdf": "section-pdfs/section-dot-product.pdf",
+   "title": "The Dot Product"
+  },
+  "section-conics.html": {
+   "number": "3.7",
+   "pages": 19,
+   "pdf": "section-pdfs/section-conics.pdf",
+   "title": "Conic Sections"
+  },
+  "section-cross-product.html": {
+   "number": "3.4",
+   "pages": 16,
+   "pdf": "section-pdfs/section-cross-product.pdf",
+   "title": "The Cross Product"
+  },
+  "section-directional-derivatives.html": {
+   "number": "4.5",
+   "pages": 19,
+   "pdf": "section-pdfs/section-directional-derivatives.pdf",
+   "title": "Directional Derivatives and Gradient Vectors"
+  },
+  "section-dot-product.html": {
+   "number": "3.3",
+   "pages": 14,
+   "pdf": "section-pdfs/section-dot-product.pdf",
+   "title": "The Dot Product"
+  },
+  "section-extreme-values.html": {
+   "number": "4.7",
+   "pages": 15,
+   "pdf": "section-pdfs/section-extreme-values.pdf",
+   "title": "Extreme Values and Saddle Points"
+  },
+  "section-lagrange-multipliers.html": {
+   "number": "4.8",
+   "pages": 25,
+   "pdf": "section-pdfs/section-lagrange-multipliers.pdf",
+   "title": "Lagrange Multipliers"
+  },
+  "section-parametrization.html": {
+   "number": "3.5",
+   "pages": 13,
+   "pdf": "section-pdfs/section-parametrization.pdf",
+   "title": "Parametrization of Plane Curves"
+  },
+  "section-quadric-surfaces.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "section-tangent-planes-differentials.html": {
+   "number": "4.6",
+   "pages": 20,
+   "pdf": "section-pdfs/section-tangent-planes-differentials.pdf",
+   "title": "Tangent Planes and Differentials"
+  },
+  "section-taylor-7.html": {
+   "number": "2.3",
+   "pages": 23,
+   "pdf": "section-pdfs/section-taylor.pdf",
+   "title": "Taylor Series and its convergence"
+  },
+  "section-taylor.html": {
+   "number": "2.3",
+   "pages": 23,
+   "pdf": "section-pdfs/section-taylor.pdf",
+   "title": "Taylor Series and its convergence"
+  },
+  "subsec-app-loran.html": {
+   "number": "3.7",
+   "pages": 19,
+   "pdf": "section-pdfs/section-conics.pdf",
+   "title": "Conic Sections"
+  },
+  "subsec-app-reflector.html": {
+   "number": "3.7",
+   "pages": 19,
+   "pdf": "section-pdfs/section-conics.pdf",
+   "title": "Conic Sections"
+  },
+  "subsec-app-whisper.html": {
+   "number": "3.7",
+   "pages": 19,
+   "pdf": "section-pdfs/section-conics.pdf",
+   "title": "Conic Sections"
+  },
+  "subsec-cylinders.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "subsec-ellipse.html": {
+   "number": "3.7",
+   "pages": 19,
+   "pdf": "section-pdfs/section-conics.pdf",
+   "title": "Conic Sections"
+  },
+  "subsec-ellipsoid.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "subsec-elliptic-cone.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "subsec-elliptical-paraboloid.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "subsec-hyp-catenary.html": {
+   "number": "1.5",
+   "pages": 4,
+   "pdf": "section-pdfs/sec-hyp-real-life.pdf",
+   "title": "Hyperbolic Functions in Real Life"
+  },
+  "subsec-hyp-celestial.html": {
+   "number": "1.5",
+   "pages": 4,
+   "pdf": "section-pdfs/sec-hyp-real-life.pdf",
+   "title": "Hyperbolic Functions in Real Life"
+  },
+  "subsec-hyp-gateway-arch.html": {
+   "number": "1.5",
+   "pages": 4,
+   "pdf": "section-pdfs/sec-hyp-real-life.pdf",
+   "title": "Hyperbolic Functions in Real Life"
+  },
+  "subsec-hyperbola.html": {
+   "number": "3.7",
+   "pages": 19,
+   "pdf": "section-pdfs/section-conics.pdf",
+   "title": "Conic Sections"
+  },
+  "subsec-hyperbolic-paraboloid.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "subsec-hyperboloids.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "subsec-parabola.html": {
+   "number": "3.7",
+   "pages": 19,
+   "pdf": "section-pdfs/section-conics.pdf",
+   "title": "Conic Sections"
+  },
+  "subsec-quadric-applications.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "subsec-quadric-summary.html": {
+   "number": "3.8",
+   "pages": 19,
+   "pdf": "section-pdfs/section-quadric-surfaces.pdf",
+   "title": "Quadric Surfaces and Cylinders"
+  },
+  "subsec-scalar-fields-potentials.html": {
+   "number": "4.5",
+   "pages": 19,
+   "pdf": "section-pdfs/section-directional-derivatives.pdf",
+   "title": "Directional Derivatives and Gradient Vectors"
+  },
+  "subsection-1.html": {
+   "number": "2.3",
+   "pages": 23,
+   "pdf": "section-pdfs/section-taylor.pdf",
+   "title": "Taylor Series and its convergence"
+  },
+  "subsection-2.html": {
+   "number": "2.3",
+   "pages": 23,
+   "pdf": "section-pdfs/section-taylor.pdf",
+   "title": "Taylor Series and its convergence"
+  },
+  "subsection-3.html": {
+   "number": "2.3",
+   "pages": 23,
+   "pdf": "section-pdfs/section-taylor.pdf",
+   "title": "Taylor Series and its convergence"
+  },
+  "subsection-5.html": {
+   "number": "2.3",
+   "pages": 23,
+   "pdf": "section-pdfs/section-taylor.pdf",
+   "title": "Taylor Series and its convergence"
+  }
+ }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<!--******************************************-->
+<!--*  Authored with PreTeXt                 *-->
+<!--*  pretextbook.org                       *-->
+<!--*  Theme: default-modern                 *-->
+<!--*  Palette:                              *-->
+<!--******************************************-->
+
+<!--********************************************-->
+<!--*       Generated from PreTeXt source      *-->
+<!--*                                          *-->
+<!--*         https://pretextbook.org          *-->
+<!--*                                          *-->
+<!--********************************************-->
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body class="ignore-math">
+<article class="example example-like"><h2 class="heading">
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">4.8.1</span><span class="period heading-divison-mark heading-divison-mark__period">.</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Extrema of <span class="process-math">\(f(x,y) = x + y\)</span> on a Hyperbola.</span>
+</h2>
+<div class="para logical">
+<div class="para">Find the local maximum and minimum values of the function <span class="process-math">\(f(x,y) = x + y\)</span> subject to the constraint</div>
+<div class="displaymath process-math">
+\begin{equation}
+g(x,y) = xy - 1 = 0.\tag{4.8.2}
+\end{equation}
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#example-lagrange-hyperbola-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="solutions">
+<details class="solution solution-like born-hidden-knowl"><summary class="knowl__link"><span class="type">Solution</span><span class="period heading-divison-mark heading-divison-mark__period">.</span></summary>
+<div class="solution solution-like knowl__content">
+<div class="para">The graph of <span class="process-math">\(f\)</span> is the plane <span class="process-math">\(z = x + y\text{,}\)</span> and the constraint curve is the hyperbola <span class="process-math">\(xy = 1\text{,}\)</span> which has two branches: one in the first quadrant and one in the third. Restricting the inputs <span class="process-math">\((x,y)\)</span> to the hyperbola traces a curve on the plane above each branch, and we are after the high and low points of these two curves.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#example-lagrange-hyperbola-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para logical">
+<div class="para">No point of the hyperbola has <span class="process-math">\(x = 0\text{,}\)</span> so the constraint can be solved for <span class="process-math">\(y = 1/x\text{.}\)</span> Along the constraint curve, <span class="process-math">\(f\)</span> is then a function of <span class="process-math">\(x\)</span> alone:</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/eq-lagrange-hyperbola.html">
+\begin{align*}
+h(x) \amp= f\!\left(x, \tfrac{1}{x}\right)\\
+\amp= x + \frac{1}{x}, \quad x \neq 0.
+\end{align*}
+</div>
+<div class="para">We find its critical points as in single-variable calculus:</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/eq-lagrange-hyperbola.html">
+\begin{align*}
+h'(x) \amp= 1 - \frac{1}{x^2} = 0\\
+\amp\;\Rightarrow\; x = \pm 1.
+\end{align*}
+</div>
+<div class="para">The second derivative, <span class="process-math">\(h''(x) = \dfrac{2}{x^3}\text{,}\)</span> classifies them:</div>
+<div class="displaymath process-math" data-contains-math-knowls="./knowl/xref/eq-lagrange-hyperbola.html">
+\begin{align*}
+h''(1) \amp= 2 \gt 0,\\
+h''(-1) \amp= -2 \lt 0.
+\end{align*}
+</div>
+<div class="para">Therefore, subject to the constraint <a href="sec-lagrange-method.html#eq-lagrange-hyperbola" class="xref" data-knowl="./knowl/xref/eq-lagrange-hyperbola.html" data-reveal-label="Reveal" data-close-label="Close" title="Equation 4.8.2">(4.8.2)</a>, the function <span class="process-math">\(f\)</span> has a local minimum at <span class="process-math">\((1,1)\text{,}\)</span> where <span class="process-math">\(f(1,1) = 2\text{,}\)</span> and a local maximum at <span class="process-math">\((-1,-1)\text{,}\)</span> where <span class="process-math">\(f(-1,-1) = -2\text{.}\)</span>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#example-lagrange-hyperbola-3-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="para">Neither is an absolute extremum. On the branch in the first quadrant, <span class="process-math">\(h(x) \to \infty\)</span> as <span class="process-math">\(x \to 0^+\)</span> and as <span class="process-math">\(x \to \infty\text{;}\)</span> on the branch in the third quadrant, <span class="process-math">\(h(x) \to -\infty\)</span> as <span class="process-math">\(x \to 0^-\)</span> and as <span class="process-math">\(x \to -\infty\text{.}\)</span> That is also how the local maximum value <span class="process-math">\(-2\)</span> can be smaller than the local minimum value <span class="process-math">\(2\text{:}\)</span> the two are attained on different branches. The hyperbola is not a bounded curve, so nothing guarantees absolute extrema, and here there are none.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#example-lagrange-hyperbola-3-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Solution 4.8.1.1"><a tabindex="-1" href="#example-lagrange-hyperbola-3" title="Copy heading and permalink for Solution 4.8.1.1" aria-label="Copy heading and permalink for Solution 4.8.1.1">🔗</a></div>
+</div></details>
+</div>
+<div class="autopermalink" aria-hidden="true" data-description="Example 4.8.1: Extrema of f(x,y) = x + y on a Hyperbola"><a tabindex="-1" href="#example-lagrange-hyperbola" title="Copy heading and permalink for Example 4.8.1: Extrema of f(x,y) = x + y on a Hyperbola" aria-label="Copy heading and permalink for Example 4.8.1: Extrema of f(x,y) = x + y on a Hyperbola">🔗</a></div>
+</article><span class="incontext"><a class="internal" href="sec-lagrange-method.html#example-lagrange-hyperbola">In Context</a></span>
+</body>
+</html>

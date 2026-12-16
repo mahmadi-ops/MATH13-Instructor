@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extrema of f = x + y on the hyperbola xy = 1 -- animated</title>
+<!-- The same two families the book itself loads (see pretext-html.xsl), so the
+     figure's lettering matches the surrounding page rather than the reader's
+     system UI font: Open Sans for text, PT Serif for the mathematics. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wdth,wght@75..100,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>
+  /* Manim-style palette: dark stage, saturated accents, light serif math.
+     Kept in step with gradient-max-directions-manim.html, on which this
+     figure is built.  The colours follow the still figure it animates
+     (prefigure-lagrange-hyperbola) and the two Lagrange videos: everything
+     about the constraint g is green, the level curves of f and grad f are
+     red, and the two extrema are yellow. */
+  :root {
+    --bg:        #06070a;
+    --panel:     #101218;
+    --edge:      #262a36;
+    --ink:       #ece6e2;   /* manim's off-white text */
+    --dim:       #9aa0ad;
+    --blue:      #58c4dd;
+    --green:     #83c167;
+    --yellow:    #ffe14d;
+    --red:       #fc6255;
+    --gold:      #f0ac5f;
+    --sans:  "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "PT Serif", "Times New Roman", Times, serif;
+  }
+  /* The figure is framed by the page at a fixed aspect ratio, so it lays out
+     as a column that exactly fills the iframe: the panel takes what it needs
+     and the stage takes the rest. */
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden;
+               background: var(--bg); }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  #app { width: 100%; height: 100%; box-sizing: border-box;
+         display: flex; flex-direction: column; }
+
+  #stage { position: relative; width: 100%; background: var(--bg);
+           flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  canvas { display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  .overlay { position: absolute; pointer-events: none; }
+
+  #eqcard {
+    top: 12px; left: 14px;
+    padding: 9px 13px 10px 13px;
+    background: rgba(16,18,24,0.78);
+    border: 1px solid var(--edge);
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    line-height: 1.45;
+  }
+  .math { font-family: var(--serif); font-size: 18px; }
+  .math i, .var { font-style: italic; }
+  .math b { font-weight: 700; font-style: normal; }
+  .math sub { font-size: 70%; }
+  #caseName {
+    font-size: 17px; font-weight: 600; letter-spacing: .2px;
+    font-family: var(--serif);
+    font-variant-numeric: tabular-nums;
+    transition: color .3s ease;
+  }
+  #caseCond { font-size: 13px; color: var(--dim); max-width: 250px; }
+
+  #meter {
+    left: 14px; bottom: 12px;
+    padding: 8px 12px 9px 12px;
+    background: rgba(16,18,24,0.78);
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    font-size: 13px; color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+  #meter b { color: var(--ink); font-weight: 600; }
+  #meter .m { font-family: var(--serif); }
+  #meter .m i { font-style: italic; }
+  #bar {
+    position: relative; margin-top: 6px;
+    width: 190px; height: 5px; border-radius: 3px;
+    /* collinear at both ends of the scale, 0 and 180 degrees */
+    background: linear-gradient(to right, var(--yellow) 0%, #3a3f4d 22%,
+                                #3a3f4d 78%, var(--yellow) 100%);
+    opacity: .8;
+  }
+  #barKnob {
+    position: absolute; top: -3px; width: 3px; height: 11px;
+    background: var(--ink); border-radius: 2px;
+    transition: left .12s linear;
+  }
+  #meetLine { margin-top: 6px; }
+
+  /* centred by its margins, not by a transform: a box placed at left: 50%
+     is only allowed half the stage, which sets a long caption in a column */
+  #caption {
+    left: 10%; right: 10%; margin: 0 auto; width: fit-content;
+    bottom: 76px;
+    text-align: center; font-size: 15px; line-height: 1.4;
+    background: rgba(6,7,10,0.84);
+    padding: 7px 14px; border-radius: 6px;
+    opacity: 0; transition: opacity .45s ease;
+  }
+  #caption.show { opacity: 1; }
+
+  #panel {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--edge);
+    background: var(--panel);
+    padding: 9px 12px 11px 12px;
+    box-sizing: border-box;
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .row + .row { margin-top: 9px; }
+  .lbl { font-size: 13px; color: var(--dim); }
+
+  button {
+    font: inherit; font-size: 13.5px;
+    padding: 5px 12px; border-radius: 999px;
+    color: var(--ink); background: #1a1d26;
+    border: 1px solid var(--edge);
+    cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+  }
+  button:hover { background: #232734; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.active { color: #06070a; font-weight: 600; }
+  button .math { font-size: 15px; }
+  #btnA.active, #btnB.active { background: var(--yellow); border-color: var(--yellow); }
+  #btnFlip.active { background: var(--green); border-color: var(--green); }
+  #btnTour.running { background: var(--blue); border-color: var(--blue); color: #06070a; font-weight: 600; }
+
+  /* the row stops short of the full-screen button, which the book's shared
+     block pins to the lower right corner of every interactive */
+  .sliderRow { display: flex; align-items: center; gap: 10px; padding-right: 40px; }
+  .sliderRow .name {
+    font-size: 14px; min-width: 150px;
+    font-family: var(--serif);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type=range] {
+    flex: 1; min-width: 120px; height: 22px;
+    -webkit-appearance: none; appearance: none; background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 3px; border-radius: 2px; background: var(--edge);
+  }
+  input[type=range]::-moz-range-track {
+    height: 3px; border-radius: 2px; background: var(--edge);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; margin-top: -5.5px;
+    border-radius: 50%; background: var(--blue); border: none; cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border: none;
+    border-radius: 50%; background: var(--blue); cursor: pointer;
+  }
+
+  .short { display: none; }
+
+  /* On a phone the card and the meter stay on the picture, where its upper
+     left and lower left corners hold only level lines, and shrink: a stacked
+     card would take a third of the stage from a figure this small. */
+  @media (max-width: 560px) {
+    #eqcard { top: 6px; left: 6px; padding: 5px 8px 6px 8px; line-height: 1.3; }
+    .math { font-size: 13.5px; }
+    #caseName { font-size: 13.5px; }
+    #caseCond { display: none; }
+    #panel { padding: 7px 10px 8px 10px; }
+    .row + .row { margin-top: 7px; }
+    .lbl { display: none; }
+    button { font-size: 12.5px; padding: 4px 9px; }
+    button .math { font-size: 13.5px; }
+    .sliderRow .name { min-width: 124px; font-size: 13px; }
+    #meter { font-size: 12px; padding: 5px 8px 6px 8px; left: 6px; bottom: 6px; }
+    #bar { width: 84px; margin-top: 4px; }
+    #meetLine, .long { display: none; }
+    .short { display: inline; }
+    #caption { font-size: 12.5px; left: 3%; right: 3%; bottom: 46px; padding: 5px 9px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="eqcard" class="overlay">
+      <div class="math" style="color:#ff9d93"><i>f</i>(<i>x</i>,&#8202;<i>y</i>) = <i>x</i> + <i>y</i></div>
+      <div class="math" style="color:#a9d994" id="gLine"><i>g</i>(<i>x</i>,&#8202;<i>y</i>) = <i>xy</i> &minus; 1 = 0</div>
+      <div id="caseName"><i>f</i>(<i>P</i>) = 2.37</div>
+      <div id="caseCond"></div>
+    </div>
+
+    <div id="meter" class="overlay">
+      <span class="long">angle between <span class="m">&#8711;<i>f</i></span> and
+      <span class="m">&#8711;<i>g</i></span></span><span class="short m"><i>&theta;</i></span> = <b id="angVal">28&deg;</b>
+      <div id="bar"><div id="barKnob" style="left:0px"></div></div>
+      <div id="meetLine">the level line meets this branch at <b id="meetVal">2 points</b></div>
+    </div>
+
+    <div id="caption" class="overlay"></div>
+  </div>
+
+  <div id="panel">
+    <div class="row">
+      <span class="lbl">Snap to:</span>
+      <button id="btnA">A: (1,&#8202;1)</button>
+      <button id="btnB">B: (&minus;1,&#8202;&minus;1)</button>
+      <button id="btnFlip" title="write the constraint as 1 - xy = 0"><span class="long">write </span><span class="math"><i>g</i></span> as 1 &minus; <span class="math"><i>xy</i></span></button>
+      <span style="flex:1"></span>
+      <button id="btnTour">&#9654;&nbsp;Play</button>
+    </div>
+    <div class="row sliderRow">
+      <span class="name"><i>P</i> = (<span id="pVal">0.55, 1.82</span>)</span>
+      <input type="range" id="uSlider" min="-100" max="100" step="1" value="-50"
+             aria-label="position of the point P along its branch of the hyperbola">
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Manim colours, matching the book's other animated figures.
+  var BLUE_C = "#58c4dd", GREEN_C = "#83c167", YELLOW = "#ffe14d",
+      RED_C = "#fc6255", RED_DIM = "#a8473f", GREY = "#8a8f9c",
+      INK = "#ece6e2";
+  var SERIF = "'PT Serif', 'Times New Roman', Times, serif";
+
+  // ---- the construction: f = x + y on the hyperbola xy = 1 ----
+  // A branch is traced as (e^u, e^-u), and its mirror image in the origin, so
+  // u = 0 is the extremum on either branch and f = 2 cosh u, or -2 cosh u.
+  var UM = 1.19;                        // the branch is drawn for |u| <= UM
+  var LEVELS = [-3, -2, -1, 0, 1, 2, 3];
+  var SIDE = 0.06;                      // each arrow is set this far to one side
+                                        // of P, so both are seen when they agree
+  var st = { sign: 1, u: -0.6, gs: 1 }; // branch, position, and the sign of g
+
+  function P() {
+    return { x: st.sign * Math.exp(st.u), y: st.sign * Math.exp(-st.u) };
+  }
+  function angleDeg(p) {                // between grad f = <1,1> and grad g
+    var gx = st.gs * p.y, gy = st.gs * p.x;
+    var n = Math.SQRT2 * Math.hypot(gx, gy);
+    if (n < 1e-9) return NaN;
+    var c = Math.max(-1, Math.min(1, (gx + gy) / n));
+    return Math.acos(c) * 180 / Math.PI;
+  }
+
+  var canvas = document.getElementById("cv"), ctx = canvas.getContext("2d");
+  var stage = document.getElementById("stage");
+  // wide enough for grad g at the ends of a branch: from (x, y) it ends at
+  // (x + y, x + y), which reaches 3.6 on the diagonal
+  var BB = { xmin: -4.1, xmax: 4.1, ymin: -4.1, ymax: 4.1 };
+  var LB = 3.45;                        // the level lines are cut to this square
+
+  function view() {
+    var w = canvas.width, h = canvas.height;
+    var k = Math.min(w / (BB.xmax - BB.xmin), h / (BB.ymax - BB.ymin));
+    return { k: k, ox: w / 2, oy: h / 2 };
+  }
+  function X(v, x) { return v.ox + v.k * x; }
+  function Y(v, y) { return v.oy - v.k * y; }
+  // the lettering is set for a stage about 640 CSS pixels across, and is
+  // scaled down, within reason, on a smaller one
+  var FS = 1;
+  function setScale() {
+    var dpr = window.devicePixelRatio || 1;
+    FS = Math.max(0.62, Math.min(1, Math.min(canvas.width, canvas.height) / dpr / 640));
+  }
+
+  // ---- setting mathematics on the canvas, the way MathJax does ----
+  // runs: [{t, up: upright?, bold: \mathbf?, sub: subscript?}]; italic default
+  function mathRuns(runs, x, y, color, align, sizePx) {
+    var dpr = window.devicePixelRatio || 1;
+    var base = (sizePx || 17) * dpr * FS, small = base * 0.68;
+    function fontOf(r) {
+      return (r.bold ? "bold " : (r.up ? "" : "italic ")) +
+             (r.sub ? small : base) + "px " + SERIF;
+    }
+    var total = 0, i;
+    for (i = 0; i < runs.length; i++) {
+      ctx.font = fontOf(runs[i]);
+      total += ctx.measureText(runs[i].t).width;
+    }
+    var cx = align === "center" ? x - total / 2 : align === "right" ? x - total : x;
+    ctx.fillStyle = color;
+    for (i = 0; i < runs.length; i++) {
+      ctx.font = fontOf(runs[i]);
+      ctx.fillText(runs[i].t, cx, y + (runs[i].sub ? 0.22 * base : 0));
+      cx += ctx.measureText(runs[i].t).width;
+    }
+  }
+  var GRADF_RUNS = [{ t: "∇", up: true }, { t: "f" }];
+  var GRADG_RUNS = [{ t: "∇", up: true }, { t: "g" }];
+
+  function arrow(v, x0, y0, x1, y1, color, lw, alpha) {
+    var ax = X(v, x0), ay = Y(v, y0), bx = X(v, x1), by = Y(v, y1);
+    var len = Math.hypot(bx - ax, by - ay);
+    if (len < 2) return;
+    var ang = Math.atan2(by - ay, bx - ax), hl = Math.min(9 + lw * 1.6, 0.6 * len);
+    ctx.save();
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(ax, ay);
+    ctx.lineTo(bx - 0.6 * hl * Math.cos(ang), by - 0.6 * hl * Math.sin(ang));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - hl * Math.cos(ang - 0.40), by - hl * Math.sin(ang - 0.40));
+    ctx.lineTo(bx - hl * Math.cos(ang + 0.40), by - hl * Math.sin(ang + 0.40));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // the two ends of the line x + y = c inside the square |x|, |y| <= LB
+  function lineEnds(c) {
+    var lo = Math.max(-LB, c - LB), hi = Math.min(LB, c + LB);
+    return [{ x: lo, y: c - lo }, { x: hi, y: c - hi }];
+  }
+  function strokeLine(v, c) {
+    var e = lineEnds(c);
+    ctx.beginPath();
+    ctx.moveTo(X(v, e[0].x), Y(v, e[0].y));
+    ctx.lineTo(X(v, e[1].x), Y(v, e[1].y));
+    ctx.stroke();
+  }
+  function fmt(n) { return (n < 0 ? "−" : "") + Math.abs(n).toFixed(2); }
+
+  function classify() {
+    var atExt = Math.abs(st.u) < 0.012;
+    var same = (st.sign * st.gs) > 0;   // grad g along grad f, not against it
+    if (atExt && st.sign > 0)
+      return { key: "A", color: YELLOW,
+               cond: "A: the level line is tangent and ∇g = " +
+                     (same ? "" : "−") + "∇f. Local minimum, f = 2." };
+    if (atExt && st.sign < 0)
+      return { key: "B", color: YELLOW,
+               cond: "B: the level line is tangent and ∇g = " +
+                     (same ? "" : "−") + "∇f. Local maximum, f = −2." };
+    return { key: "mid", color: "#ff9d93", cond: "" };
+  }
+
+  function draw() {
+    var v = view(), w = canvas.width, h = canvas.height;
+    var dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#06070a"; ctx.fillRect(0, 0, w, h);
+    setScale();
+    var px = dpr * FS;                  // one lettering pixel on this stage
+
+    var p = P(), fP = p.x + p.y, info = classify();
+
+    // the family of level lines x + y = c, with the two tangent ones in red
+    var onLevel = null;                 // the drawn level P is on, if any
+    LEVELS.forEach(function (c) {
+      var tangent = Math.abs(c) === 2, here = Math.abs(fP - c) < 0.22;
+      if (here) onLevel = c;
+      ctx.strokeStyle = tangent ? RED_DIM : GREY;
+      ctx.globalAlpha = tangent ? 0.85 : 0.38;
+      ctx.lineWidth = (tangent ? 1.8 : 1.3) * dpr;
+      strokeLine(v, c);
+      ctx.globalAlpha = here ? 1 : (tangent ? 0.95 : 0.7);
+      var e = lineEnds(c)[1];
+      var colour = here ? RED_C : (tangent ? RED_DIM : GREY);
+      var label = [{ t: "f" }, { t: " = " + (c < 0 ? "−" + (-c) : c), up: true }];
+      if (c >= 0) mathRuns(label, X(v, e.x) + 6 * px, Y(v, e.y) + 5 * px,
+                           colour, "left", 13);
+      else mathRuns(label, X(v, e.x) + 2 * px, Y(v, e.y) + 17 * px,
+                    colour, "left", 13);
+      ctx.globalAlpha = 1;
+    });
+
+    // axes
+    ctx.strokeStyle = GREY; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.2 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(X(v, -3.85), Y(v, 0)); ctx.lineTo(X(v, 3.85), Y(v, 0));
+    ctx.moveTo(X(v, 0), Y(v, -3.85)); ctx.lineTo(X(v, 0), Y(v, 3.85));
+    ctx.stroke(); ctx.globalAlpha = 1;
+    mathRuns([{ t: "x" }], X(v, 3.78), Y(v, 0) - 8 * px, GREY, "center", 16);
+    mathRuns([{ t: "y" }], X(v, 0) - 13 * px, Y(v, 3.72), GREY, "center", 16);
+
+    // the constraint curve
+    ctx.strokeStyle = GREEN_C; ctx.lineWidth = 3.2 * dpr; ctx.lineJoin = "round";
+    [1, -1].forEach(function (s) {
+      ctx.beginPath();
+      for (var i = 0; i <= 80; i++) {
+        var u = -UM + 2 * UM * i / 80;
+        var x = s * Math.exp(u), y = s * Math.exp(-u);
+        if (i === 0) ctx.moveTo(X(v, x), Y(v, y)); else ctx.lineTo(X(v, x), Y(v, y));
+      }
+      ctx.stroke();
+    });
+    mathRuns([{ t: "xy" }, { t: " = 1", up: true }],
+             X(v, 3.3), Y(v, 0.3) - 13 * px, GREEN_C, "right", 16);
+
+    // the level line through P
+    ctx.save();
+    ctx.strokeStyle = RED_C; ctx.lineWidth = 3.0 * dpr;
+    ctx.shadowColor = RED_C; ctx.shadowBlur = 12 * dpr;
+    strokeLine(v, fP);
+    ctx.restore();
+    // its label: at the upper left end on the lower branch, and at the lower
+    // right end on the upper one, where the card does not cover it; when P
+    // is on one of the drawn levels, that level's own label has lit up
+    var ends = lineEnds(fP);
+    if (fP < 0)
+      mathRuns([{ t: "f" }, { t: " = " + fmt(fP), up: true }],
+               X(v, ends[0].x) - 4 * px, Y(v, ends[0].y) - 10 * px, RED_C, "left", 15);
+    else if (onLevel === null)
+      mathRuns([{ t: "f" }, { t: " = " + fmt(fP), up: true }],
+               X(v, ends[1].x) - 12 * px, Y(v, ends[1].y) + 10 * px, RED_C, "right", 14);
+
+    // where that line meets the branch a second time
+    if (info.key === "mid") {
+      ctx.strokeStyle = RED_C; ctx.lineWidth = 2 * dpr; ctx.fillStyle = "#06070a";
+      ctx.beginPath(); ctx.arc(X(v, p.y), Y(v, p.x), 5 * dpr, 0, 2 * Math.PI);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // the two extrema
+    [[1, 1, "A"], [-1, -1, "B"]].forEach(function (q) {
+      ctx.fillStyle = YELLOW;
+      ctx.beginPath(); ctx.arc(X(v, q[0]), Y(v, q[1]), 4.2 * dpr, 0, 2 * Math.PI);
+      ctx.fill();
+    });
+    // named below A and above B; a name fades as P comes up to its point,
+    // where the arrows need the room and the card says which point it is
+    function nameAlpha(qx, qy) {
+      var d = Math.hypot(p.x - qx, p.y - qy);
+      return Math.max(0, Math.min(1, (d - 0.3) / 0.5));
+    }
+    ctx.globalAlpha = nameAlpha(1, 1);
+    mathRuns([{ t: "A", up: true }, { t: " (1, 1)", up: true }],
+             X(v, 1), Y(v, 1) + 31 * px, YELLOW, "center", 13.5);
+    ctx.globalAlpha = nameAlpha(-1, -1);
+    mathRuns([{ t: "B", up: true }, { t: " (−1, −1)", up: true }],
+             X(v, -1), Y(v, -1) - 22 * px, YELLOW, "center", 13.5);
+    ctx.globalAlpha = 1;
+
+    // the two gradients at P, each set a hair to one side
+    var nx = -Math.SQRT1_2, ny = Math.SQRT1_2;        // across grad f
+    var fx0 = p.x + SIDE * nx, fy0 = p.y + SIDE * ny;
+    var gx0 = p.x - SIDE * nx, gy0 = p.y - SIDE * ny;
+    var gx = st.gs * p.y, gy = st.gs * p.x, gl = Math.hypot(gx, gy);
+    if (gl > 0.06) {
+      arrow(v, gx0, gy0, gx0 + gx, gy0 + gy, GREEN_C, 3.6 * dpr);
+      var k = 1 + 0.34 / gl;
+      // the label is kept on the far side from grad f
+      var cross = gx * 1 - gy * 1;                    // sign of (grad g) x (grad f)
+      var sgn = cross >= 0 ? 1 : -1;
+      var px = gy / gl, py = -gx / gl;                // to the right of grad g
+      if (gl > 0.5)
+        mathRuns(GRADG_RUNS, X(v, gx0 + gx * k + sgn * 0.26 * px),
+                 Y(v, gy0 + gy * k + sgn * 0.26 * py) + 5 * px, GREEN_C, "center", 18);
+    }
+    arrow(v, fx0, fy0, fx0 + 1, fy0 + 1, RED_C, 3.6 * dpr);
+    var fside = (gx - gy) >= 0 ? 1 : -1;              // away from grad g
+    mathRuns(GRADF_RUNS, X(v, fx0 + 1.2 + fside * 0.22 * nx),
+             Y(v, fy0 + 1.2 + fside * 0.22 * ny) + 5 * px, RED_C, "center", 18);
+
+    // the angle between them
+    var ang = angleDeg(p);
+    if (gl > 0.5 && ang > 6 && ang < 174) {
+      var a0 = Math.atan2(1, 1), a1 = Math.atan2(gy, gx);
+      var d = a1 - a0;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      ctx.strokeStyle = INK; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.5 * dpr;
+      ctx.beginPath();
+      ctx.arc(X(v, p.x), Y(v, p.y), v.k * 0.46, -a0, -(a0 + d), d > 0);
+      ctx.stroke(); ctx.globalAlpha = 1;
+      var mid = a0 + d / 2;
+      mathRuns([{ t: "θ" }], X(v, p.x + 0.68 * Math.cos(mid)),
+               Y(v, p.y + 0.68 * Math.sin(mid)) + 5 * px, INK, "center", 15);
+    }
+
+    // P
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(X(v, p.x), Y(v, p.y), 5.5 * dpr, 0, 2 * Math.PI); ctx.fill();
+    if (info.key === "mid")
+      mathRuns([{ t: "P" }], X(v, p.x) - 16 * px * st.sign,
+               Y(v, p.y) + 22 * px * st.sign + (st.sign < 0 ? 8 * px : 0),
+               INK, st.sign > 0 ? "right" : "left", 17);
+
+    paintReadouts(p, fP, ang, info);
+  }
+
+  // ---------- readouts ----------
+  var elName = document.getElementById("caseName"),
+      elCond = document.getElementById("caseCond"),
+      elAng = document.getElementById("angVal"),
+      elKnob = document.getElementById("barKnob"),
+      elMeet = document.getElementById("meetVal"),
+      elP = document.getElementById("pVal"),
+      elG = document.getElementById("gLine"),
+      uSlider = document.getElementById("uSlider");
+
+  function paintReadouts(p, fP, ang, info) {
+    elName.innerHTML = "<i>f</i>(<i>P</i>) = " + fmt(fP);
+    elName.style.color = info.color;
+    elCond.textContent = info.cond;
+    var shown = isNaN(ang) ? null : Math.round(ang);
+    elAng.innerHTML = shown === null ? "&ndash;" : shown + "&deg;";
+    elAng.style.color = (shown === 0 || shown === 180) ? YELLOW : INK;
+    var barW = elKnob.parentNode.clientWidth || 190;
+    elKnob.style.left = ((isNaN(ang) ? 90 : ang) / 180 * barW - 1.5) + "px";
+    elMeet.textContent = info.key === "mid" ? "2 points" : "1 point: it is tangent";
+    elMeet.style.color = info.key === "mid" ? INK : YELLOW;
+    elP.textContent = fmt(p.x) + ", " + fmt(p.y);
+    elG.innerHTML = st.gs >= 0
+      ? "<i>g</i>(<i>x</i>,&#8202;<i>y</i>) = <i>xy</i> &minus; 1 = 0"
+      : "<i>g</i>(<i>x</i>,&#8202;<i>y</i>) = 1 &minus; <i>xy</i> = 0";
+    uSlider.value = String(Math.round(st.u / UM * 100));
+    document.getElementById("btnA").classList.toggle("active", info.key === "A");
+    document.getElementById("btnB").classList.toggle("active", info.key === "B");
+    document.getElementById("btnFlip").classList.toggle("active", st.gs < 0);
+  }
+
+  // ---------- tweening, with manim's smoothstep rate function ----------
+  function smooth(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+  var tween = null, rafId = null, lastT = 0;
+  function frame(now) {
+    rafId = requestAnimationFrame(frame);
+    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0;
+    lastT = now;
+    if (tween) {
+      tween.t += dt;
+      var a = smooth(Math.min(1, tween.t / tween.dur));
+      st.u = tween.u0 + (tween.u1 - tween.u0) * a;
+      st.gs = tween.g0 + (tween.g1 - tween.g0) * a;
+      draw();
+      if (tween.t >= tween.dur) {
+        st.u = tween.u1; st.gs = tween.g1;
+        var cb = tween.done;
+        tween = null;
+        draw();
+        if (cb) cb();
+      }
+    } else { cancelAnimationFrame(rafId); rafId = null; lastT = 0; }
+  }
+  function animateTo(u1, g1, seconds, done) {
+    tween = { u0: st.u, u1: u1, g0: st.gs, g1: g1, t: 0,
+              dur: Math.max(0.01, seconds), done: done };
+    if (rafId === null) { lastT = 0; rafId = requestAnimationFrame(frame); }
+  }
+  function settledSign() { return st.gs >= 0 ? 1 : -1; }
+
+  // ---------- the guided tour ----------
+  var elCaption = document.getElementById("caption");
+  function say(text) {
+    elCaption.classList.remove("show");
+    window.setTimeout(function () {
+      elCaption.textContent = text;
+      elCaption.classList.add("show");
+    }, text ? 160 : 0);
+  }
+  // each beat: the branch and place to start from (if given), where to go,
+  // the sign of g, how long the move takes and how long to hold after it
+  var STORY = [
+    { say: "The level curves of f are the parallel lines x + y = c, and ∇f = ⟨1, 1⟩ points straight across them.",
+      sign: 1, from: -1.0, u: -1.0, g: 1, run: 0.4, hold: 2.6 },
+    { say: "The red line is the level curve through P. Here it cuts the branch at a second point, and ∇g is not along ∇f.",
+      u: -0.5, g: 1, run: 1.8, hold: 2.6 },
+    { say: "A: at (1, 1) the two points merge. The line f = 2 only touches the hyperbola, and ∇g = ∇f: a local minimum.",
+      u: 0, g: 1, run: 2.0, hold: 3.0 },
+    { say: "Past (1, 1) the line cuts the branch again, and f rises.",
+      u: 0.9, g: 1, run: 2.0, hold: 1.4 },
+    { say: "On the other branch f is negative, and it rises as P comes in.",
+      sign: -1, from: 0.95, u: 0.5, g: 1, run: 1.6, hold: 1.4 },
+    { say: "B: at (−1, −1) the line f = −2 touches the hyperbola, and ∇g = −∇f: a local maximum.",
+      u: 0, g: 1, run: 1.8, hold: 3.0 },
+    { say: "Write the same curve as 1 − xy = 0: ∇g reverses and nothing else changes. Same way or opposite does not tell a minimum from a maximum.",
+      u: 0, g: -1, run: 1.6, hold: 3.6 },
+    { say: "What the two extrema share: collinear gradients, and a level curve tangent to the constraint. Your turn: drag P along the hyperbola.",
+      u: 0, g: 1, run: 1.4, hold: 1.4 }
+  ];
+  var tour = { running: false, i: 0, timer: null };
+  var btnTour = document.getElementById("btnTour");
+  function tourStep() {
+    if (!tour.running) return;
+    if (tour.i >= STORY.length) { stopTour(); return; }
+    var beat = STORY[tour.i++];
+    if (beat.sign !== undefined) { st.sign = beat.sign; st.u = beat.from; draw(); }
+    say(beat.say);
+    animateTo(beat.u, beat.g, beat.run, function () {
+      if (!tour.running) return;
+      tour.timer = window.setTimeout(tourStep, beat.hold * 1000);
+    });
+  }
+  function startTour() {
+    st.gs = 1; draw();
+    tour.running = true; tour.i = 0;
+    btnTour.innerHTML = "&#10074;&#10074;&nbsp;Stop";
+    btnTour.classList.add("running");
+    uSlider.disabled = true; uSlider.style.opacity = "0.45";
+    tourStep();
+  }
+  function stopTour() {
+    tour.running = false;
+    if (tour.timer) { window.clearTimeout(tour.timer); tour.timer = null; }
+    tween = null;
+    st.gs = settledSign();
+    btnTour.innerHTML = "&#9654;&nbsp;Play";
+    btnTour.classList.remove("running");
+    uSlider.disabled = false; uSlider.style.opacity = "1";
+    say("");
+    draw();
+  }
+  btnTour.addEventListener("click", function () { tour.running ? stopTour() : startTour(); });
+
+  // ---------- controls ----------
+  uSlider.addEventListener("input", function () {
+    if (tour.running) stopTour();
+    tween = null; st.gs = settledSign();
+    st.u = parseFloat(uSlider.value) / 100 * UM;
+    draw();
+  });
+  function snapTo(sign) {
+    if (tour.running) stopTour();
+    var g = settledSign();
+    if (st.sign !== sign) {             // come in along the other branch
+      st.sign = sign; st.u = sign > 0 ? -0.9 : 0.9; st.gs = g; draw();
+    }
+    animateTo(0, g, 0.9);
+  }
+  document.getElementById("btnA").addEventListener("click", function () { snapTo(1); });
+  document.getElementById("btnB").addEventListener("click", function () { snapTo(-1); });
+  document.getElementById("btnFlip").addEventListener("click", function () {
+    if (tour.running) stopTour();
+    animateTo(st.u, settledSign() > 0 ? -1 : 1, 0.9);
+  });
+
+  // dragging P straight on the picture: the pointer picks the branch on its
+  // side of the line x + y = 0, and the point of it on the same ray from O
+  var dragging = false;
+  function setFromPointer(clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    var v = view();
+    var x = ((clientX - rect.left) * dpr - v.ox) / v.k;
+    var y = (v.oy - (clientY - rect.top) * dpr) / v.k;
+    if (Math.abs(x + y) < 1e-3) return;
+    if (tour.running) stopTour();
+    tween = null; st.gs = settledSign();
+    var sign = x + y >= 0 ? 1 : -1;
+    var xb = sign * x, yb = sign * y, u;
+    if (xb <= 0.02) u = -UM;
+    else if (yb <= 0.02) u = UM;
+    else u = Math.max(-UM, Math.min(UM, 0.5 * Math.log(xb / yb)));
+    if (Math.abs(u) < 0.03) u = 0;      // a little stickiness at the extremum
+    st.sign = sign; st.u = u;
+    draw();
+  }
+  canvas.addEventListener("mousedown", function (e) {
+    dragging = true; setFromPointer(e.clientX, e.clientY); });
+  window.addEventListener("mousemove", function (e) {
+    if (dragging) setFromPointer(e.clientX, e.clientY); });
+  window.addEventListener("mouseup", function () { dragging = false; });
+  canvas.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) { dragging = true;
+      setFromPointer(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
+  }, { passive: false });
+  canvas.addEventListener("touchmove", function (e) {
+    if (dragging && e.touches.length === 1) {
+      setFromPointer(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
+  }, { passive: false });
+  window.addEventListener("touchend", function () { dragging = false; });
+
+  // ---------- sizing ----------
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var w = document.getElementById("app").clientWidth;
+    // the stage is the flex column's leftover space, so it is measured, not
+    // computed: no rounding is left over to make a scrollbar
+    var h = stage.clientHeight;
+    var card = document.getElementById("eqcard");
+    var stacked = window.getComputedStyle(card).position === "static";
+    var cardH = stacked ? card.offsetHeight : 0;
+    var ch = Math.max(120, h - cardH);
+    canvas.width = w * dpr; canvas.height = ch * dpr;
+    canvas.style.width = w + "px"; canvas.style.height = ch + "px";
+    draw();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(draw); }
+})();
+</script>
+<!-- m13-fullscreen-button -->
+<script>
+(function () {
+  "use strict";
+  var btn = document.createElement("button");
+  btn.id = "m13FsBtn";
+  btn.type = "button";
+  btn.title = "Full screen";
+  btn.setAttribute("aria-label", "Toggle full screen");
+  btn.innerHTML = "\u26f6";
+  btn.style.cssText = [
+    "position:fixed", "right:10px", "bottom:10px", "z-index:2147483647",
+    "width:34px", "height:34px", "border-radius:50%",
+    "border:1px solid rgba(127,127,127,.55)",
+    "background:rgba(20,22,30,.62)", "color:#ece6e2",
+    "font-size:17px", "line-height:1", "cursor:pointer", "padding:0",
+    "opacity:.55", "transition:opacity .15s"
+  ].join(";");
+  btn.addEventListener("mouseenter", function () { btn.style.opacity = "1"; });
+  btn.addEventListener("mouseleave", function () { btn.style.opacity = ".55"; });
+  btn.addEventListener("click", function () {
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: "m13-fullscreen-toggle" }, "*");
+        return;
+      } catch (e) { /* fall through to the standalone path */ }
+    }
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen();
+    }
+  });
+  function add() { document.body.appendChild(btn); }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", add);
+  } else {
+    add();
+  }
+})();
+</script>
+</body>
+</html>
