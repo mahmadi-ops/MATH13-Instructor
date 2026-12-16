@@ -26,7 +26,7 @@ PDF="math13-course-notes.pdf"
 # The web book, exactly as the workflow built it before.  A local rebuild
 # keeps output/web, so drop any PDFs an earlier run left there.
 pretext build --deploys
-rm -rf output/web/section-pdfs "output/web/$PDF"
+rm -rf output/web/section-pdfs output/web/pdfs.json "output/web/$PDF"
 
 # The print target in project.ptx, unchanged: no output-filename, so
 # PreTeXt names the file after main.ptx.  pretext does not keep LaTeX's
@@ -53,9 +53,16 @@ elif [ -z "$BUILT" ]; then
     echo "WARNING: no PDF in output/print; deploying the web book without PDFs." >&2
 else
     cp "$BUILT" "output/web/$PDF"
-    # One PDF per section, for the section button.  This never fails the
-    # build either: a section it cannot cut simply gets no button.
-    python3 scripts/split_section_pdfs.py "output/web/$PDF" output/web ||
+    # One PDF per section, and pdfs.json, which custom.js reads to put the
+    # "Book PDF" and "Section PDF" buttons in the navbar (the buttons of the
+    # MATH 53 notes).  This never fails the build either: a section it cannot
+    # cut simply gets no button, and if the script itself fails, pdfs.json
+    # still lists the book PDF.
+    python3 scripts/split_section_pdfs.py "output/web/$PDF" output/web \
+        --title "MATH 13 Course Notes" --skip sec-exercises- || {
         echo "WARNING: scripts/split_section_pdfs.py failed; no section PDFs this time" >&2
+        printf '{"book": {"pdf": "%s", "title": "%s"}, "sections": {}}\n' \
+            "$PDF" "MATH 13 Course Notes" > output/web/pdfs.json
+    }
     echo "Site ready in output/web (PDF: $(du -h "output/web/$PDF" | cut -f1))"
 fi

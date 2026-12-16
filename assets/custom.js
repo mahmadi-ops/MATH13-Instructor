@@ -684,176 +684,127 @@
 })();
 
 /* ------------------------------------------------------------------ *
- * "Book PDF" button in the navigation bar, and on the pages of a section
- * a "Section PDF" button before it (see addSectionButton below).
- *
- * Added in Dec 2026, copied from the Winter skeletal notes so
- * the two books offer their PDFs the same way. PreTeXt has no built-in link
- * to the PDF, so we add one to the navbar, styled with the theme's own
- * .button classes so it matches Contents / Search / Prev-Up-Next.
- *
- * scripts/build-site.sh puts the PDF next to the HTML pages, and every
- * chunked page of this book sits at the root of the output directory, so a
- * bare relative href resolves from all of them. The icon is inline SVG rather
- * than a Material Symbols codepoint so it cannot come out as tofu if the icon
- * font is unavailable.
+ * "Book PDF" button in the navigation bar, and on a section's pages a  *
+ * "Section PDF" button before it.                                      *
+ *                                                                      *
+ * Copied (December 2026) from the MATH 53 notes, so that the MATH 13,  *
+ * 14 and 53 books offer their PDFs the same way; keep the copies       *
+ * alike.  scripts/build-site.sh puts the book's PDF, and one PDF per   *
+ * section (scripts/split_section_pdfs.py), beside the HTML pages and   *
+ * writes pdfs.json there:                                              *
+ *                                                                      *
+ *   { "book": {"pdf", "title", "pages"},                               *
+ *     "sections": { page name: {"pdf", "number", "title", "pages"} } } *
+ *                                                                      *
+ * Every chunked page of the book sits at the root of its folder, so    *
+ * the relative addresses resolve from all of them.  Without pdfs.json  *
+ * (a plain `pretext build web`, or a deploy whose PDF failed) there    *
+ * are no buttons; nor on a page opened straight off disk, where        *
+ * fetch() cannot read files.  The icon is inline SVG, not a Material   *
+ * Symbols codepoint, so it cannot come out as tofu if the icon font is *
+ * unavailable.                                                         *
  * ------------------------------------------------------------------ */
 (function () {
-  var PDF_HREF = "math13-course-notes.pdf";
-  var PDF_TITLE =
-    "Download the whole book as a PDF, to print or annotate — updated " +
-    "whenever new notes are posted";
+    var LIST = "pdfs.json";
+    var ICON =
+        '<svg viewBox="0 0 24 24" width="18" height="18" focusable="false" ' +
+        'aria-hidden="true"><path fill="currentColor" d="M6 2h7l5 5v13a2 2 0 0 ' +
+        '1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm6.5 1.5V8H17l-4.5-4.5zM12 10.5' +
+        'a.75.75 0 0 0-.75.75v3.19l-1.22-1.22a.75.75 0 1 0-1.06 1.06l2.5 2.5a' +
+        '.75.75 0 0 0 1.06 0l2.5-2.5a.75.75 0 1 0-1.06-1.06l-1.22 1.22v-3.19' +
+        'a.75.75 0 0 0-.75-.75z"/></svg>';
 
-  function addPdfButton() {
-    var contents = document.querySelector("#ptx-navbar .ptx-navbar-contents");
-    if (!contents) return;
-    if (contents.querySelector(".pdf-button")) return;
+    function pages(n) {
+        return n + (n === 1 ? " page" : " pages");
+    }
 
-    var a = document.createElement("a");
-    a.className = "pdf-button button";
-    a.href = PDF_HREF;
-    a.title = PDF_TITLE;
-    // Open in a new tab so a reader who is midway through a section does not
-    // lose their place to the browser's PDF viewer.
-    a.target = "_blank";
-    a.rel = "noopener";
+    function button(className, href, title, label, shortLabel) {
+        var a = document.createElement("a");
+        a.className = className + " button";
+        a.href = href;
+        a.title = title;
+        // A new tab, so a reader midway through a section does not lose
+        // their place to the browser's PDF viewer.
+        a.target = "_blank";
+        a.rel = "noopener";
 
-    var icon = document.createElement("span");
-    icon.className = "icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML =
-      '<svg viewBox="0 0 24 24" width="18" height="18" focusable="false" ' +
-      'aria-hidden="true"><path fill="currentColor" d="M6 2h7l5 5v13a2 2 0 0 ' +
-      '1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm6.5 1.5V8H17l-4.5-4.5zM12 10.5' +
-      'a.75.75 0 0 0-.75.75v3.19l-1.22-1.22a.75.75 0 1 0-1.06 1.06l2.5 2.5a' +
-      '.75.75 0 0 0 1.06 0l2.5-2.5a.75.75 0 1 0-1.06-1.06l-1.22 1.22v-3.19' +
-      'a.75.75 0 0 0-.75-.75z"/></svg>';
+        var icon = document.createElement("span");
+        icon.className = "icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = ICON;
+        a.appendChild(icon);
 
-    var name = document.createElement("span");
-    name.className = "name";
-    name.textContent = "Book PDF";
+        var name = document.createElement("span");
+        name.className = "name";
+        name.textContent = label;
+        a.appendChild(name);
 
-    a.appendChild(icon);
-    a.appendChild(name);
+        if (shortLabel) {
+            var short = document.createElement("span");
+            short.className = "short";
+            short.setAttribute("aria-hidden", "true");
+            short.textContent = shortLabel;
+            a.appendChild(short);
+        }
+        return a;
+    }
 
-    // Sit just before the Prev/Up/Next group, which is pinned to the right
-    // (and so after the section button, whichever of the two arrives first).
-    var tree = contents.querySelector(".treebuttons");
-    if (tree) {
-      contents.insertBefore(a, tree);
+    // Just before the Prev/Up/Next group, which is pinned to the right.
+    function insert(contents, a) {
+        var tree = contents.querySelector(".treebuttons");
+        if (tree) {
+            contents.insertBefore(a, tree);
+        } else {
+            contents.appendChild(a);
+        }
+    }
+
+    function addButtons(list) {
+        var contents = document.querySelector("#ptx-navbar .ptx-navbar-contents");
+        if (!contents || contents.querySelector(".pdf-button")) return;
+
+        var page = window.location.pathname.split("/").pop() || "index.html";
+        try {
+            page = decodeURIComponent(page);
+        } catch (e) {
+            /* leave it as it is */
+        }
+        var section = list.sections && list.sections[page];
+        if (section) {
+            insert(contents, button(
+                "pdf-button section-pdf-button", section.pdf,
+                "Download Section " + section.number + ", " + section.title +
+                    ", as a PDF (" + pages(section.pages) + "), to print or annotate",
+                "Section PDF", section.number));
+        }
+        var book = list.book;
+        if (book && book.pdf) {
+            insert(contents, button(
+                "pdf-button", book.pdf,
+                "Download " + (book.title || "the whole book") + " as a PDF" +
+                    (book.pages ? " (" + pages(book.pages) + ")" : "") +
+                    ", to print or annotate. Updated whenever the notes are.",
+                "Book PDF"));
+        }
+    }
+
+    function start() {
+        if (window.location.protocol === "file:" || typeof fetch !== "function") return;
+        fetch(LIST, { cache: "no-cache" })
+            .then(function (r) {
+                return r.ok ? r.json() : null;
+            })
+            .then(function (list) {
+                if (list) addButtons(list);
+            })
+            .catch(function () {
+                /* no PDFs built here: leave the navbar as it was */
+            });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
     } else {
-      contents.appendChild(a);
+        start();
     }
-  }
-
-  /* "Section PDF" button, on the pages of the notes' sections.
-   *
-   * scripts/split_section_pdfs.py cuts the book PDF into one file per section
-   * and writes section-pdfs/sections.json, which maps every page of a section
-   * (its subsections are pages of their own) to that section's file. A page
-   * the map does not list -- a worksheet, the preface -- gets no button.
-   * Below 800px the navbar shows icons only, so this button keeps a short
-   * label, the section number, to tell it apart from the book button.
-   */
-  var SECTION_MAP = "section-pdfs/sections.json";
-
-  function addSectionButton(entry) {
-    var contents = document.querySelector("#ptx-navbar .ptx-navbar-contents");
-    if (!contents || contents.querySelector(".section-pdf-button")) return;
-
-    var a = document.createElement("a");
-    a.className = "pdf-button section-pdf-button button";
-    a.href = entry.pdf;
-    a.title =
-      "Download Section " + entry.number + ", " + entry.title +
-      ", as a PDF (" + entry.pages + (entry.pages === 1 ? " page" : " pages") +
-      "), to print or annotate";
-    a.target = "_blank";
-    a.rel = "noopener";
-
-    var icon = document.createElement("span");
-    icon.className = "icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML =
-      '<svg viewBox="0 0 24 24" width="18" height="18" focusable="false" ' +
-      'aria-hidden="true"><path fill="currentColor" d="M6 2h7l5 5v13a2 2 0 0 ' +
-      '1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm6.5 1.5V8H17l-4.5-4.5zM12 10.5' +
-      'a.75.75 0 0 0-.75.75v3.19l-1.22-1.22a.75.75 0 1 0-1.06 1.06l2.5 2.5a' +
-      '.75.75 0 0 0 1.06 0l2.5-2.5a.75.75 0 1 0-1.06-1.06l-1.22 1.22v-3.19' +
-      'a.75.75 0 0 0-.75-.75z"/></svg>';
-
-    var name = document.createElement("span");
-    name.className = "name";
-    name.textContent = "Section PDF";
-
-    var short = document.createElement("span");
-    short.className = "short";
-    short.textContent = entry.number;
-
-    a.appendChild(icon);
-    a.appendChild(name);
-    a.appendChild(short);
-
-    var book = contents.querySelector(".pdf-button:not(.section-pdf-button)");
-    var tree = contents.querySelector(".treebuttons");
-    if (book) {
-      contents.insertBefore(a, book);
-    } else if (tree) {
-      contents.insertBefore(a, tree);
-    } else {
-      contents.appendChild(a);
-    }
-  }
-
-  function addSectionButtonIfPresent() {
-    if (window.location.protocol === "file:" || typeof fetch !== "function") return;
-    var page = window.location.pathname.split("/").pop() || "index.html";
-    try {
-      page = decodeURIComponent(page);
-    } catch (e) {
-      /* leave it as it is */
-    }
-    fetch(SECTION_MAP)
-      .then(function (r) {
-        return r.ok ? r.json() : null;
-      })
-      .then(function (map) {
-        if (map && map[page]) addSectionButton(map[page]);
-      })
-      .catch(function () {
-        /* no section PDFs built: leave the navbar as it was */
-      });
-  }
-
-  /* Only offer the button if the PDF is actually there.
-   *
-   * The deployed site always has it, because scripts/build-site.sh puts it
-   * beside the HTML. A local `pretext build web` on its own does not, and a
-   * visible link that 404s is worse than no link, so ask before showing.
-   *
-   * fetch() cannot read file:// URLs (the browser blocks it as cross-origin),
-   * so when the page has been opened straight off disk there is no way to
-   * check; show the button rather than hide it wrongly.
-   */
-  function addPdfButtonIfPresent() {
-    if (window.location.protocol === "file:" || typeof fetch !== "function") {
-      addPdfButton();
-      return;
-    }
-    fetch(PDF_HREF, { method: "HEAD" })
-      .then(function (r) {
-        if (r.ok) addPdfButton();
-      })
-      .catch(function () {
-        /* offline, or no PDF built: leave the navbar as it was */
-      });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", addPdfButtonIfPresent);
-    document.addEventListener("DOMContentLoaded", addSectionButtonIfPresent);
-  } else {
-    addPdfButtonIfPresent();
-    addSectionButtonIfPresent();
-  }
 })();
